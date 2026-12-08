@@ -1,0 +1,267 @@
+﻿node_id,id_halte,nama_halte,nama_bersih,kategori,jenis_halte,lat,lon,tahun,kondisi,keterangan,status,catatan_status
+H001,270,02. STP Blok O,Blok O,STP,Halte Portable,-7.79726944444,110.409844444,2017.0,Baik,,valid,
+H002,272,05. STP Kledokan Babarsari,Kledokan Babarsari,STP,Halte Portable,-7.77830555556001,110.408547222,2007.0,Baik,,valid,
+H003,274,07. STP Jl. Bhayangkara,Jl. Bhayangkara,STP,Halte Portable,-7.79934166667001,110.362058333,2007.0,Baik,,valid,
+H004,275,08. STP Perpusda Samsat Kota Yogya,Perpusda Samsat Kota Yogya,STP,Halte Portable,-7.78808611111001,110.357883333,2007.0,Baik,,valid,
+H005,285,18. STP Dr Sutomo Kota,Dr Sutomo Kota,STP,Halte Portable,-7.79579444444001,110.377663889,2007.0,Baik,,valid,
+H006,286,19. STP SMP Kanisius Kota,SMP Kanisius Kota,STP,Halte Portable,-7.79568611111001,110.377788889,2007.0,Baik,,valid,
+H007,287,20. STP GOR Among Rogo,GOR Among Rogo,STP,Halte Portable,-7.79849444444001,110.384847222,2007.0,Baik,,valid,
+H008,294,"27. STP Wolter Monginsidi, Sleman","Wolter Monginsidi, Sleman",STP,Halte Portable,-7.77788611111001,110.36645,2007.0,Baik,,valid,
+H009,295,28. STP Halte SMK Jetis Sleman,Halte SMK Jetis Sleman,STP,Halte Portable,-7.77713333333,110.367813889,2007.0,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H010,301,35. STP Kotabaru,Kotabaru,STP,Halte Portable,-7.78463333333,110.3714,2007.0,Baik,,valid,
+H011,307,41. STP MM EP UGM,MM EP UGM,STP,Halte Portable,-7.76504614313,110.377032332,2007.0,Baik,,valid,
+H012,320,63. Halte AM Sangaji 1,AM Sangaji 1,TPKPU,Halte Portable,-7.77737766399001,110.367661128,2007.0,Sedang,"kosong, atap, pintu perlu perbaikan",valid,
+H013,322,65. Halte Karangjati (AM Sangaji),Karangjati (AM Sangaji),STP,Halte Portable,-7.76442666978,110.369145366,2007.0,Baik,,valid,
+H014,323,66. Halte RRU Monjali 2,RRU Monjali 2,TPKPU,Halte Portable,-7.75088333333001,110.368697222,2007.0,Sedang,"atap, pintu perlu diperbaiki",valid,
+H015,334,77. Halte APMD 1,APMD 1,STP,Halte Portable,-7.79115555556,110.393358333,2017.0,Baik,baik,valid,
+H016,335,78. Halte APMD 2,APMD 2,STP,Halte Portable,-7.79162777778,110.393236111,2017.0,Baik,baik,valid,
+H017,342,85. Halte Urip Sumoharjo,Urip Sumoharjo,TPKPU,Halte Portable,-7.78317886508001,110.386097732,2007.0,Baik,papan nama gak ada,valid,
+H018,350,93. Halte AA YKPN,AA YKPN,TPKPU,Halte Portable,-7.78611196964001,110.38308964,2007.0,Baik,,valid,
+H019,352,95. Halte Jlagran,Jlagran,TPKPU,Halte Portable,-7.78952144160001,110.36017266,2007.0,Baik,"atap, ventilasi perlu diperbaiki",valid,
+H020,358,3. Halte Jl. Kaliurang (Pertanian UGM),Jl. Kaliurang (Pertanian UGM),TPKPU,Halte Portable,-7.77451944446,110.374886111,2007.0,Sedang,"kosong, atap, pintu perlu diperbaiki",valid,
+H021,364,9. Halte UNY Gejayan,UNY Gejayan,TPKPU,Halte Portable,-7.77515277798001,110.389111111,2007.0,Sedang,"kosong, lantai keropos, atap perlu diperbaiki",valid,
+H022,370,15. Halte RRY Manggung,RRY Manggung,TPKPU,Halte Portable,-7.75808714157999,110.386420673,2007.0,Sedang,"kosong, pintu dan atap perlu diperbaiki",valid,
+H023,371,16. Halte RRU JIH,RRU JIH,TPKPU,Halte Portable,-7.75865817574001,110.40313548,2007.0,Sedang,"kosong, ventilasi dan pintu perlu diperbaiki",valid,
+H024,374,19. Halte RRU Stiper 1,RRU Stiper 1,TPKPU,Halte Portable,-7.7643050124,110.423515694,2007.0,Sedang,"kosong, pintu, lampu dan atap perlu diperbaiki",valid,
+H025,377,22. Halte RRU Disnaker,RRU Disnaker,TPKPU,Halte Portable,-7.76936944432,110.431055556,2007.0,Sedang,"kosong, pintu, atap perlu diperbaiki",valid,
+H026,426,Halte SMP 11,SMP 11,TPKPU,Halte Portable,-7.79303225443,110.353414071,2007.0,Sedang,"ventilasi, pintu perlu diperbaiki",valid,
+H027,435,002. TPB Neutron Seturan (YKPN),Neutron Seturan (YKPN),TPB,Halte Portable,-7.76895212628001,110.409963067,2017.0,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H028,443,008. TPB PDAM Monjali (Eksisting),PDAM Monjali,TPKPU,Halte Portable,-7.75599742457,110.369884442,2017.0,Sedang,"atap, pintu perlu perbaikan",valid,
+H029,499,063. TPB Apotik Muji Sehat,Apotik Muji Sehat,TPB,Halte Portable,-7.814496614,110.324214167,2017.0,Baik,,valid,
+H030,446,011. TPB Suzuki Jl. Magelang (JCM),Suzuki Jl. Magelang (JCM),STP,Halte Portable,-7.75305115312,110.362126119,2017.0,Baik,,valid,
+H031,447,012. TPB Grand Pasific Restoran,Grand Pasific Restoran,STP,Halte Portable,-7.7653403668,110.361601955,2017.0,Baik,,valid,
+H032,448,013. TPB TVRI (Eksisting),TVRI,TPKPU,Halte Portable,-7.7652830992,110.361732252,2017.0,Sedang,"atap, pintu perlu perbaikan",valid,
+H033,449,014. TPB Diamond Baru 1,Diamond Baru 1,STP,Halte Portable,-7.7737518489,110.361289974,2017.0,Baik,,valid,
+H033,450,015. TPB Diamond Baru 2,Diamond Baru 2,TPB,Halte Portable,-7.77377357865,110.361130268,2017.0,Baik,,valid,
+H034,453,018. TPB SMPN 6 Yogyakarta,SMPN 6 Yogyakarta,TPB,Halte Portable,-7.77809297659999,110.366978803,2017.0,Baik,,valid,
+H035,457,022. TPB UTY Ringroad Utara 1,UTY Ringroad Utara 1,STP,Halte Portable,-7.7471149505,110.355916325,2017.0,Baik,,valid,
+H035,458,023. TPB UTY Ringroad Utara 2,UTY Ringroad Utara 2,STP,Halte Portable,-7.74681599589,110.355583434,2017.0,Baik,,valid,
+H036,459,024. TPB Simpang Kronggahan 1,Simpang Kronggahan 1,TPKPU,Halte Portable,-7.7444167595,110.348157911,2017.0,Sedang,"atap, pintu, ventilasi perlu diperbaiki",valid,
+H036,460,025. TPB Simpang Kronggahan 2,Simpang Kronggahan 2,TPKPU,Halte Portable,-7.74457915469999,110.347885611,2017.0,Sedang,"lantai, atap, lampu perlu diperbaiki",valid,
+H037,461,026. TPB Westlake 2,Westlake 2,STP,Halte Portable,-7.7489650017,110.341340519,2017.0,Baik,,valid,
+H037,462,027. TPB Westlake 1,Westlake 1,STP,Halte Portable,-7.74892205916,110.341113635,2017.0,Baik,,valid,
+H038,463,028. TPB RS. Queen Latifa,RS. Queen Latifa,STP,Halte Portable,-7.76265180420001,110.336549081,2017.0,Baik,,valid,
+H039,464,029. TPB RM Setia Rasa,RM Setia Rasa,STP,Halte Portable,-7.76384776419,110.335969228,2017.0,Baik,,valid,
+H040,465,030. TPB Total Security (SP. Demak Ijo),Total Security (SP. Demak Ijo),STP,Halte Portable,-7.77574185959999,110.331957761,2017.0,Baik,,valid,
+H041,466,031. TPB Simpang Demak Ijo,Simpang Demak Ijo,TPB,Halte Portable,-7.77627310392001,110.332049981,2017.0,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H042,467,032. TPB Giant Jl. Godean,Giant Jl. Godean,STP,Halte Portable,-7.77941222890001,110.342308844,2017.0,Baik,,valid,
+H043,468,033. TPB Dentes (Ruko Godean),Dentes (Ruko Godean),TPB,Halte Portable,-7.77982140814,110.343664179,2017.0,Baik,,valid,
+H044,471,036. TPB Wisma Sari Kledokan,Wisma Sari Kledokan,TPB,Halte Portable,-7.7784332646,110.408496839,2017.0,Baik,,valid,
+H045,472,037. TPB TNI AL 1,TNI AL 1,TPB,Halte Portable,-7.7924928635,110.391725817,2017.0,Baik,,valid,
+H046,474,039. TPB BP3KP,BP3KP,TPB,Halte Portable,-7.79053457050001,110.38233274,2017.0,Baik,,valid,
+H047,475,040. TPB Tarumartani,Tarumartani,TPB,Halte Portable,-7.79054307350001,110.381960882,2017.0,Baik,,valid,
+H048,477,042. TPB Eks Bioskop Mataram 1,Bioskop Mataram 1,TPB,Halte Portable,-7.79229002426001,110.377844878,2017.0,Baik,,valid,
+H049,478,043. TPB LP Tamsis 1 (eksisting),LP Tamsis 1,TPB,Halte Portable,-7.80400431444001,110.378161099,2017.0,Baik,tidak ada,tidak_valid,tidak ada
+H050,479,044. TPB lempuyangan (Eksisting),lempuyangan,TPB,Halte Portable,-7.79021032504001,110.377181921,2017.0,Baik,,valid,
+H049,480,044. TPB LP Tamsis 2 (Eksisting),LP Tamsis 2,TPB,Halte Portable,-7.80415957670001,110.378231398,2017.0,Baik,tidak ada,tidak_valid,tidak ada
+H051,519,083. TPB Pasar Patuk Jl. Bhayangkara,Pasar Patuk Jl. Bhayangkara,TPB,Halte Portable,-7.7955505083,110.361266039,2017.0,Baik,,valid,
+H052,269,01. STP Hyundai Jl. Laksda Adisucipto,Hyundai Jl. Laksda Adisucipto,STP,Halte Portable,-7.78353695665,110.428338929,2007.0,Baik,,valid,
+H053,271,04. STP Ruko Babarsari,Ruko Babarsari,STP,Halte Portable,-7.77404166661,110.412177777,2007.0,Baik,,valid,
+H054,298,32. STP Graha Asus Jakal,Graha Asus Jakal,STP,Halte Portable,-7.76213055556001,110.3802,2007.0,Baik,,valid,
+H055,308,42. STP Hotel Vidi Jakal,Hotel Vidi Jakal,STP,Halte Portable,-7.76181705108001,110.380190861,2007.0,Baik,,valid,
+H056,309,43. STP Polsek Depok Ringroad Utara,Polsek Depok Ringroad Utara,STP,Halte Portable,-7.76238230556002,110.415258738,2007.0,Baik,,valid,
+H057,310,44. STP SMK Tajem Ringroad Utara,SMK Tajem Ringroad Utara,STP,Halte Portable,-7.76647499994,110.431108333,2007.0,Baik,,valid,
+H058,273,06. STP Gajah Makam Ksmn Kota,Gajah Makam Ksmn Kota,STP,Halte Portable,-7.80205277778001,110.387386111,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H059,276,09. STP Pasar Demangan,Pasar Demangan,STP,Halte Portable,-7.77955555556,110.3884,2007.0,Baik,,valid,
+H060,277,10. STP Karangjati Jl. Monjali,Karangjati Jl. Monjali,STP,Halte Portable,-7.76407499999999,110.369280556,2007.0,Baik,,valid,
+H061,278,11. STP Pasar Kranggan Yogya),Pasar Kranggan Yogya),STP,Halte Portable,-7.78181388889002,110.367186111,2007.0,Baik,,valid,
+H062,279,12. STP STIE Kerjasama Jl Supeno Kota,STIE Kerjasama Jl Supeno Kota,STP,Halte Portable,-7.81664722222001,110.382894444,2017.0,Baik,,valid,
+H063,280,13. STP Gambiran 1 Jl. Veteran Kota,Gambiran 1 Jl. Veteran Kota,STP,Halte Portable,-7.81687777778001,110.391091667,2007.0,Baik,,valid,
+H064,281,14. STP SMP 9 Kota,SMP 9 Kota,STP,Halte Portable,-7.81975833333,110.398011111,,Baik,,valid,
+H065,282,15. STP Pilar 1 Gedong Kuning Kota,Pilar 1 Gedong Kuning Kota,STP,Halte Portable,-7.80782777778,110.402116667,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H066,283,16. STP Banguntapan 1 Gedong Kuning,Banguntapan 1 Gedong Kuning,STP,Halte Portable,-7.81345833333,110.401986111,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H067,284,17. STP Among Rogo Kota,Among Rogo Kota,STP,Halte Portable,-7.79830555556001,110.384813889,2017.0,Baik,,valid,
+H068,288,21. STP Pilar 2 Banguntapan Bantul,Pilar 2 Banguntapan Bantul,STP,Halte Portable,-7.81442777778001,110.402094444,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H069,289,22. STP Kehutanan Bantul,Kehutanan Bantul,STP,Halte Portable,-7.81962222222,110.401252778,2007.0,Baik,,valid,
+H064,290,23. STP SMP 9 Basen,SMP 9 Basen,STP,Halte Portable,-7.81988055556,110.398058333,2007.0,Baik,,valid,
+H070,291,24. STP Gambiran Jl. Veteran Kota,Gambiran Jl. Veteran Kota,STP,Halte Portable,-7.81699722222,110.390952778,2007.0,Baik,,valid,
+H071,292,25. STP Purawisata,Purawisata,STP,Halte Portable,-7.80814166667,110.369075,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H072,293,26. STP Hotel Utara Kota,Hotel Utara Kota,STP,Halte Portable,-7.78038055556001,110.360783333,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H073,296,30. STP Lap. Karang Kotagede,Lap. Karang Kotagede,STP,Halte Portable,-7.82245833332999,110.39645,2007.0,Baik,,valid,
+H074,297,"31. STP POLDA DIY, Sleman","POLDA DIY, Sleman",STP,Halte Portable,-7.75838333333001,110.400530556,2007.0,Baik,,valid,
+H075,299,33. STP Fak. Biologi UGM,Fak. Biologi UGM,STP,Halte Portable,-7.76533333333001,110.376933333,2007.0,Baik,,valid,
+H076,300,34. STP Fak. Kedokteran UGM,Fak. Kedokteran UGM,STP,Halte Portable,-7.77134999999999,110.375133333,2007.0,Baik,,valid,
+H077,302,36. STP LowanO 1,LowanO 1,STP,Halte Portable,-7.81698416794,110.376027189,2007.0,Baik,,valid,
+H078,303,37. STP Widya Wiwaha,Widya Wiwaha,STP,Halte Portable,-7.82200627732999,110.377266311,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H079,304,38. STP Tegalturi,Tegalturi,STP,Halte Portable,-7.82546111081,110.387022222,2007.0,Baik,,valid,
+H077,305,39. STP Lowano 2,Lowano 2,STP,Halte Portable,-7.81707724301002,110.375970775,2007.0,Baik,,valid,
+H080,306,40. STP Fak. Peternakan UGM,Fak. Peternakan UGM,STP,Halte Portable,-7.77155489467001,110.375328419,2007.0,Baik,,valid,
+H081,311,45. STP Lap. Karang 2 Kotagede,Lap. Karang 2 Kotagede,STP,Halte Portable,-7.82245188177001,110.396627186,2007.0,Baik,,valid,
+H082,312,46. STP ST SRD Visi Jl Tamsis,ST SRD Visi Jl Tamsis,STP,Halte Portable,-7.81369243993,110.376445926,2007.0,Baik,,valid,
+H083,313,47. STP Wirogunan 1 Tamsis,Wirogunan 1 Tamsis,STP,Halte Portable,-7.81272011417001,110.376702896,2015.0,Baik,,valid,
+H084,314,48. STP Wirogunan 2 Tamsis,Wirogunan 2 Tamsis,STP,Halte Portable,-7.81294627259999,110.376649576,2007.0,Baik,,valid,
+H085,315,49. STP S3 PSKY Umbulharjo,S3 PSKY Umbulharjo,STP,Halte Portable,-7.8161643624,110.386005949,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H086,316,50. STP Olive Kentucky,Olive Kentucky,STP,Halte Portable,-7.81645555556,110.380672222,2007.0,Baik,,valid,
+H087,317,51. STP UTY Glagahsari,UTY Glagahsari,STP,Halte Portable,-7.80560603665,110.388351493,2007.0,Baik,,valid,
+H088,318,52. STP Mini Market Pasadena,Mini Market Pasadena,STP,Halte Portable,-7.81291760773001,110.386471766,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H071,319,53. STP Brigj. Katamso,Brigj. Katamso,STP,Halte Portable,-7.80809384834,110.369078644,2007.0,Sedang,corat coret,valid,
+H089,366,11. Halte Santren (Gejayan),Santren (Gejayan),STP,Halte Portable,-7.76637222207,110.391902778,2007.0,Baik,,valid,
+H090,367,12. Halte Suster Novisiat Gejayan,Suster Novisiat Gejayan,STP,Halte Portable,-7.76622036856001,110.392294401,2007.0,Baik,,valid,
+H091,434,001. TPB BRI Seturan,BRI Seturan,TPB,Halte Portable,-7.77195057482999,110.409284572,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H092,436,003. TPB AA YKPN 1,AA YKPN 1,STP,Halte Portable,-7.76835699036001,110.410170848,2017.0,Baik,,valid,
+H093,437,004. TPB SPBU Kentungan,SPBU Kentungan,TPB,Halte Portable,-7.75623416955,110.382480889,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H094,438,005. TPB Putra Kampus Jakal,Putra Kampus Jakal,TPB,Halte Portable,-7.75640694494001,110.382511743,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H095,439,006. TPB Teknik UGM 1,Teknik UGM 1,TPB,Halte Portable,-7.7641927162,110.374499531,2017.0,Baik,,valid,
+H095,442,007. TPB Teknik UGM 2,Teknik UGM 2,TPB,Halte Portable,-7.76409848132999,110.374651835,2017.0,Baik,,valid,
+H096,444,009. TPB Monjali Putera Pratama,Monjali Putera Pratama,TPB,Halte Portable,-7.75546900451001,110.369826748,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H097,445,010. TPB Joglo Semar Jl Magelang,Joglo Semar Jl Magelang,STP,Halte Portable,-7.75397552528,110.362230326,2017.0,Rusak,pegangan tangga patah,valid,
+H098,451,016. TPB Eks Borobudur Plaza 1 (Eksisting),Borobudur Plaza 1,STP,Halte Portable,-7.7788459956,110.362034592,2017.0,Baik,,valid,
+H098,452,017. TPB Eks Borobudur Plaza 2,Borobudur Plaza 2,TPB,Halte Portable,-7.77891772440001,110.362034897,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H099,454,019. TPB Fisipol UGM 1,Fisipol UGM 1,STP,Halte Portable,-7.7764634371,110.372114341,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H100,455,020. TPB Fisipol UGM 2,Fisipol UGM 2,TPB,Halte Portable,-7.7759480863,110.372450504,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H101,456,021. TPB Sindu Park,Sindu Park,TPB,Halte Portable,-7.76786424770001,110.355803137,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H102,469,034. TPB Soragan 1,Soragan 1,TPB,Halte Portable,-7.78136632365002,110.350893148,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H102,470,035. TPB Soragan 2,Soragan 2,TPB,Halte Portable,-7.78128080736001,110.350636959,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H045,473,038. TPB TNI AL 2,TNI AL 2,TPB,Halte Portable,-7.79239324990001,110.391644335,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H048,476,041. TPB. Eks Bioskop Mataram 2,Bioskop Mataram 2,TPB,Halte Portable,-7.79267169859001,110.377927247,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H103,481,045.TPB Pasar Telo 1,Pasar Telo 1,TPB,Halte Portable,-7.82469377629999,110.37332129,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H103,482,046. TPB Pasar Telo 2,Pasar Telo 2,TPB,Halte Portable,-7.82482960079999,110.373420858,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H104,483,047. TPB Kantor Pos Menukan 2,Kantor Pos Menukan 2,TPB,Halte Portable,-7.82424631490001,110.370464874,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H104,484,048. TPB Kantor Pos Menukan 1,Kantor Pos Menukan 1,TPB,Halte Portable,-7.82433637320001,110.370201706,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H105,485,049. TPB Jogokaryan Kimia Farma 1,Jogokaryan Kimia Farma 1,TPB,Halte Portable,-7.8235185731,110.36769959,2017.0,Baik,,valid,
+H105,486,050. TPB Jogokaryan Kimia Farma 2,Jogokaryan Kimia Farma 2,TPB,Halte Portable,-7.82357423608,110.36776785,2017.0,Baik,,valid,
+H106,487,051. TPB GBI NGadinegaran 1,GBI NGadinegaran 1,TPB,Halte Portable,-7.81645558810001,110.362504087,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H106,488,052. TPB GBI Ngadinegaran 2,GBI Ngadinegaran 2,TPB,Halte Portable,-7.81659107250001,110.362376902,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H107,489,053. TPB SPBU Dukuh 1,SPBU Dukuh 1,TPB,Halte Portable,-7.81925826670001,110.35568828,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H107,490,054. TPB SPBU Dukuh 2,SPBU Dukuh 2,TPB,Halte Portable,-7.81926776595001,110.355608143,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H108,491,055. TPB Pasty,Pasty,TPB,Halte Portable,-7.82527142630001,110.354499938,2017.0,Baik,,valid,
+H108,492,056. Park and Ride Pasty,Park and Ride Pasty,TPB,Halte Portable,-7.82536201560001,110.3545905,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H109,493,057. TPB Gedung Madu Candhya 2,Gedung Madu Candhya 2,TPB,Halte Portable,-7.82858897205,110.344356176,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H109,494,058. TPB Gedung Madu Candhya 1,Gedung Madu Candhya 1,TPB,Halte Portable,-7.82852592565,110.344280579,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H110,495,059. TPB Ponpes Hamatul Quran,Ponpes Hamatul Quran,TPB,Halte Portable,-7.82898293150001,110.333188421,2017.0,Baik,,valid,
+H111,496,060. TPB Simpang Diklat DIY,Simpang Diklat DIY,TPB,Halte Portable,-7.82865537360001,110.331964473,2017.0,Baik,,valid,
+H112,497,061. TPB Lap Kasihan,Lap Kasihan,TPB,Halte Portable,-7.8247419104,110.328179426,2017.0,Baik,,valid,
+H113,498,062. TPB Klinik Anugrah,Klinik Anugrah,TPB,Halte Portable,-7.8243076491,110.328116631,2017.0,Baik,,valid,
+H114,500,064. TPB BRI UMY,BRI UMY,TPB,Halte Portable,-7.81442562732,110.324385785,2017.0,Baik,,valid,
+H115,501,065. TPB UMY 1,UMY 1,TPB,Halte Portable,-7.81023675150001,110.324429619,2017.0,Baik,,valid,
+H115,502,066. TPB UMY 2,UMY 2,TPB,Halte Portable,-7.81048734969001,110.324652413,2017.0,Baik,,valid,
+H116,503,067. TPB Ruko Bayeman 1,Ruko Bayeman 1,TPB,Halte Portable,-7.8003160383,110.336934275,2017.0,Baik,,valid,
+H116,504,068. TPB Ruko Bayeman 2,Ruko Bayeman 2,TPB,Halte Portable,-7.8004427114,110.336961284,2017.0,Baik,,valid,
+H117,505,069. TPB IKIP PGRI 1,IKIP PGRI 1,TPB,Halte Portable,-7.8066730729,110.341676766,2017.0,Baik,,valid,
+H117,506,070. TPB IKIP PGRI 2,IKIP PGRI 2,TPB,Halte Portable,-7.80665269755001,110.341756366,2017.0,Baik,,valid,
+H118,507,071. RS Bersalin Fajar,RS Bersalin Fajar,TPB,Halte Portable,-7.8086669422,110.350081281,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H119,508,072. TPB Pasar Legi,Pasar Legi,TPB,Halte Portable,-7.8096527133,110.34998906,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H120,509,073. TPB SMK Seni 2,SMK Seni 2,TPB,Halte Portable,-7.81453851724001,110.348898129,2017.0,Baik,,valid,
+H120,510,074. TPB SMK Seni 1,SMK Seni 1,TPB,Halte Portable,-7.8146801827,110.348956391,2017.0,Baik,,valid,
+H121,511,075. TPB S. Wojo 1,S. Wojo 1,TPB,Halte Portable,-7.8360427759,110.377667177,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H121,512,076. TPB S. Wojo 2,S. Wojo 2,TPB,Halte Portable,-7.83626891650001,110.377675911,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H122,513,077. TPB UAD Ringroad Selatan 1,UAD Ringroad Selatan 1,TPB,Halte Portable,-7.8348117721,110.383229129,2017.0,Sedang,"listrik off, corat coret",valid,
+H123,514,078. TPB UAD Ringroad Selatan 2,UAD Ringroad Selatan 2,TPB,Halte Portable,-7.83520006070002,110.38278411,2017.0,Sedang,"listrik off, corat coret",valid,
+H124,515,079. TPB Lembah UGM 1,Lembah UGM 1,TPB,Halte Portable,-7.77010041810001,110.381519228,2017.0,Baik,,valid,
+H124,516,080. TPB Lembah UGM 2,Lembah UGM 2,TPB,Halte Portable,-7.77004604412001,110.381625015,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H125,517,081. TPB Asrama Haji,Asrama Haji,TPB,Halte Portable,-7.75192680640002,110.374018884,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H126,518,082. TPB Al Azhar,Al Azhar,TPB,Halte Portable,-7.7517103765,110.374463563,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H127,520,084. TPB SD Gedong Tengen 1,SD Gedong Tengen 1,TPB,Halte Portable,-7.79260431440001,110.3569444,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H128,521,085. TPB SD Gedong Kuning 2,SD Gedong Kuning 2,TPB,Halte Portable,-7.79272211054,110.356835862,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H129,522,086. TPB Museum Bahari 1,Museum Bahari 1,TPB,Halte Portable,-7.8010049606,110.349558011,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H129,523,087. TPB Museum Bahari 2,Museum Bahari 2,TPB,Halte Portable,-7.80097786719999,110.349585262,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H130,524,088. TPB Pasar Giwangan 1 (Eksisting),Pasar Giwangan 1,TPB,Halte Portable,-7.83150797867,110.390043349,2017.0,Baik,,valid,
+H130,525,089. TPB Pasar Giwangan 2 (Eksisting),Pasar Giwangan 2,TPB,Halte Portable,-7.83127748327,110.389936869,2017.0,Baik,,valid,
+H131,526,090. TPB Situs Warung Boto 2,Situs Warung Boto 2,TPB,Halte Portable,-7.81039513770001,110.393069493,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H131,527,091. TPB Situs Warung Boto 1,Situs Warung Boto 1,TPB,Halte Portable,-7.8103680674,110.393114881,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H132,528,092. TPB Mesjid Panembahan,Mesjid Panembahan,TPB,Halte Portable,-7.81338290290001,110.395069629,2017.0,Baik,,valid,
+H133,529,093. TPB SD Rejowinangun,SD Rejowinangun,TPB,Halte Portable,-7.8133472675,110.395450616,2017.0,Baik,,valid,
+H134,530,094. TPB Fujiro Rejowinangun,Fujiro Rejowinangun,TPB,Halte Portable,-7.8106590007,110.400497322,2017.0,Baik,,valid,
+H135,531,095. TPB Wisma Martha,Wisma Martha,TPB,Halte Portable,-7.81059628900001,110.400923695,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H136,532,096. TPB Damri Ringroad Timur,Damri Ringroad Timur,TPB,Halte Portable,-7.80622086629999,110.409083652,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H137,533,097. TPB Damri 2,Damri 2,TPB,Halte Portable,-7.806316904,110.409290964,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H138,534,098. TPB Asrama Natuna,Asrama Natuna,TPB,Halte Portable,-7.7973513219,110.39257134,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H139,535,099. TPB Pengadilan Agama Yogyakarta,Pengadilan Agama Yogyakarta,TPB,Halte Portable,-7.79570530330001,110.392709757,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H140,321,64. Halte AM Sangaji 2,AM Sangaji 2,TPKPU,Shelter,-7.77578241868,110.367967486,2007.0,Sedang,"mesin, kipas, rolling door perlu diperbaiki",valid,
+H141,324,67. Halte RRU Monjali 1,RRU Monjali 1,TPKPU,Shelter,-7.75059375107,110.367590165,2007.0,Sedang,"kipas, pintu, kunci, atap perlu diperbaiki",valid,
+H142,325,68. Halte Ahmad Yani,Ahmad Yani,TPKPU,Shelter,-7.79992500000001,110.365013889,2007.0,Baik,,valid,
+H143,326,69. Halte Malioboro 2,Malioboro 2,TPKPU,Shelter,-7.7952482983,110.365552101,2007.0,Baik,normal,valid,
+H144,327,70. Halte Malioboro 1,Malioboro 1,TPKPU,Shelter,-7.79080339246001,110.366082611,2007.0,Sedang,"atap bocor, kunci pintu rusak, kipass tak berfungsi",valid,
+H145,328,71. Halte Kenari 2,Kenari 2,TPKPU,Shelter,-7.79745755597001,110.383323377,2007.0,Sedang,,valid,
+H145,329,72. Halte Kenari 1,Kenari 1,TPKPU,Shelter,-7.7975177752,110.383187802,2007.0,Sedang,"mesin, ventilasi, kipas perlu diperbaiki",valid,
+H146,330,73. Halte Jl. Solo (Ambarukmo),Jl. Solo (Ambarukmo),TPKPU,Shelter,-7.78323333333,110.402394444,2007.0,Sedang,"pintu, kaca, rotari tangga, atap perlu diperbaiki",valid,
+H147,331,74. Halte Jl. Solo (Jogja Bisnis),Jl. Solo (Jogja Bisnis),TPKPU,Shelter,-7.78340277778001,110.401775,2007.0,Sedang,"ventilasi, lantai, tangga, dan kipas perlu diperbaiki",valid,
+H148,332,75. Halte UIN SUnan Kalijaga 1,UIN SUnan Kalijaga 1,TPKPU,Shelter,-7.78591190374,110.39470181,2007.0,Baik,,valid,
+H148,333,76. Halte UIN Sunan Kalijaga 2,UIN Sunan Kalijaga 2,TPKPU,Shelter,-7.78616074282,110.394817304,2007.0,Baik,"atap bocor, ventilasi rusak, pintu rusak",valid,
+H149,336,79. Halte SGM,SGM,TPKPU,Shelter,-7.80028990567001,110.394493822,2007.0,Baik,,valid,
+H150,337,80. Halte SMKN 5,SMKN 5,TPKPU,Shelter,-7.80032240458999,110.395029789,2007.0,Baik,,valid,
+H151,338,81. Halte Diponegoro,Diponegoro,TPKPU,Shelter,-7.78293769628,110.362550755,2007.0,Sedang,"mesin, ventilasi, kipas perlu diperbaiki",valid,
+H152,339,82. Halte Tentara Pelajar 1,Tentara Pelajar 1,TPKPU,Shelter,-7.78657915333,110.359939193,2007.0,Sedang,"mesin, ventilasi, kipas perlu diperbaiki",valid,
+H153,340,83. Halte Tentara Pelajar 2,Tentara Pelajar 2,TPKPU,Shelter,-7.78717554032001,110.359790941,2007.0,Sedang,"atap, ventilasi perlu diperbaiki",valid,
+H154,341,84. Halte Sudirman 1,Sudirman 1,TPKPU,Shelter,-7.78310840272,110.377993317,2007.0,Sedang,"pintu, atap, instalasi, pegangan tangga perlu diperbaiki",valid,
+H155,343,86. Halte Jl. Solo (Gedung Wanita),Jl. Solo (Gedung Wanita),TPKPU,Shelter,-7.78321430505,110.392691646,2007.0,Sedang,"lantai, kipas, ventilasi perlu diperbaiki",valid,
+H156,344,87. Halte Jalan Solo (De Brito),Jalan Solo (De Brito),TPKPU,Shelter,-7.78306666667,110.393883333,2007.0,Sedang,"kipas mati, kunci pintu rusak",valid,
+H157,345,88. Halte Sudirman 2,Sudirman 2,TPKPU,Shelter,-7.78304123124,110.369516658,2007.0,Sedang,"pintu, kipass, mesin dan ventilasi perlu diperbaiki",valid,
+H158,346,89. Halte Sudirman 3,Sudirman 3,TPKPU,Shelter,-7.78289810889,110.368827861,2007.0,Sedang,"kipas, rolling door, ventuilasi, atap perlu diperbaiki",valid,
+H159,347,90. Halte Mangkubumi 1,Mangkubumi 1,TPKPU,Shelter,-7.78474047156001,110.366926278,2007.0,Sedang,"kunci pintu, rolling door, kipas, pegangan tangga, mesin perlu diperbaiki",valid,
+H160,348,91. Halte Mangkubumi 2,Mangkubumi 2,TPKPU,Shelter,-7.78766663100001,110.366537697,2007.0,Sedang,"lantai, atap, lampu dan kipas perlu diperbaiki",valid,
+H161,349,92. Halte Hayam Wuruk,Hayam Wuruk,TPKPU,Shelter,-7.79571697581,110.372656761,2007.0,Baik,kipas mati,valid,
+H162,351,94. Halte Jombor,Jombor,TPKPU,Shelter,-7.74726666667002,110.361422222,2007.0,Sedang,"atap bocor, lampu, pegangan tangga, kunci pintu dan kipas perlu diperbaiki",valid,
+H163,353,96. Halte Cokroaminoto (SMA 1),Cokroaminoto (SMA 1),TPKPU,Shelter,-7.7993634962,110.35212097,2007.0,Sedang,"mesin sering eror, kipas mati",valid,
+H164,354,97. Halte Cik Di Tiro 1,Cik Di Tiro 1,TPKPU,Shelter,-7.78240998761001,110.375043644,2007.0,Sedang,"rolling door, rotary mesin, atap perlu diperbaiki",valid,
+H165,355,98. Cik DItiro 2 (Yap),Cik DItiro 2 (Yap),TPKPU,Shelter,-7.78127312223001,110.375174775,2007.0,Sedang,"ventilasi, atap, kipas perlu diperbaiki",valid,
+H166,356,1. Halte FK UGM,FK UGM,TPKPU,Shelter,-7.76782274788001,110.37430401,2007.0,Baik,"pintu, ventilasi, atap perlu diperbaiki",valid,
+H167,357,2. Halte RSUP Dr Sardjito,RSUP Dr Sardjito,TPKPU,Shelter,-7.76955277777,110.373530555,2007.0,Sedang,"kipas, tangga, atap perlu diperbaiki",valid,
+H020,359,4. Halte Jl Kaliurang (KOPMA UGM),Jl Kaliurang (KOPMA UGM),TPKPU,Shelter,-7.77432989408001,110.375084361,2007.0,Sedang,"kipas, mesin, atapperlu diperbaiki",valid,
+H168,360,5. Halte Jl.Colombo (Panti Rapih),Jl.Colombo (Panti Rapih),TPKPU,Shelter,-7.7763138888,110.378197222,2007.0,Sedang,"pintu, lampu, kipas angin dan rotary mesin perlu diperbaiki",valid,
+H168,361,6. Halte Jl. Colombo (Kasudgama),Jl. Colombo (Kasudgama),TPKPU,Shelter,-7.77623055558001,110.3786,2007.0,Sedang,"pintu, ventilasi, pegangan tangga perlu diperbaiki",valid,
+H169,362,7. Halte Jl. Colombo (UNY),Jl. Colombo (UNY),TPKPU,Shelter,-7.77777777763,110.386675,2007.0,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H170,363,8. Halte Jl. Colombo (Samirono),Jl. Colombo (Samirono),TPKPU,Shelter,-7.77769166667999,110.387480555,2007.0,Baik,"kipas, lampu, pintu perlu diperbaiki",valid,
+H171,365,10. Halte Sanata Dharma Gejayan,Sanata Dharma Gejayan,TPKPU,Shelter,-7.77512258596,110.3892499,2007.0,Sedang,"kipas, atap, ventilasi perlu diperbaiki",valid,
+H172,368,13. Halte Term. Condong Catur,Term. Condong Catur,TPKPU,Shelter,-7.75632500001,110.395197222,2007.0,Sedang,"kipas, ventilasi, pintu, pegangan tangga perlu diperbaiki",valid,
+H173,369,14. Halte RRU Kentungan,RRU Kentungan,TPKPU,Shelter,-7.75529145269001,110.383837828,2007.0,Sedang,"pintu, rotary mesin, ventilasi perlu diperbaiki",valid,
+H174,372,17. Halte RRU Stikes Guna Bangsa,RRU Stikes Guna Bangsa,TPKPU,Shelter,-7.76067777762,110.408966666,2007.0,Sedang,"mesin kadang eror, ventilasi, pintu, kipas dan atap perlu diperbaiki",valid,
+H175,373,18. Halte RRU UPN,RRU UPN,TPKPU,Shelter,-7.76087407380001,110.407888459,2007.0,Sedang,"rotari mesin, pegangan tangga, ventilasi perlu diperbaiki",valid,
+H024,375,20. Halte RRU Stiper 2,RRU Stiper 2,TPKPU,Shelter,-7.76466111114,110.423555555,2007.0,Sedang,"pintu, ventilasi, rotari tangga dan monitor perlu diperbaiki",valid,
+H176,376,21. Halte RRU Binamarga,RRU Binamarga,TPKPU,Shelter,-7.77448333321,110.430811111,2007.0,Sedang,"kosong, kaca, pintu, lantai, atap perlu diperbaiki",valid,
+H177,379,24. Halte Janti Utara,Janti Utara,TPKPU,Shelter,-7.78318888886001,110.41165,2007.0,Sedang,"pintu, mesin, ventilasi, atap, pegangan tangga perlu diperbaiki",valid,
+H178,380,25. Halte Jl. Solo (ALFA),Jl. Solo (ALFA),TPKPU,Shelter,-7.7832583334,110.419825,2007.0,Sedang,"pintu, pegangan tangga dan atap perlu diperbaiki",valid,
+H178,381,26. Halte JL. Solo (Jayakarta),JL. Solo (Jayakarta),TPKPU,Shelter,-7.78339622349999,110.419539991,2007.0,Sedang,"mesin tenaga surya rusak, sekarang pakai PLN..
+atap, pintu, kipas perlu diperbaiki",valid,
+H179,382,27. Halte Bandara Adi Sucipto,Bandara Adi Sucipto,TPKPU,Shelter,-7.78459999987,110.436422222,2007.0,Baik,diperlukan penambahan lampu dan kipas,valid,
+H180,383,28. Halte Janti Selatan (Bawah Jembatan),Janti Selatan (Bawah Jembatan),TPKPU,Shelter,-7.78567499993,110.410375,2007.0,Sedang,"pintu, kipas, lampu perlu diperbaiki",valid,
+H181,384,29. Halte RS Harjolukito,RS Harjolukito,TPKPU,Shelter,-7.79767499988999,110.410675,2007.0,Sedang,"pintu, kipas, ventilasi, atap perlu diperbaiki",valid,
+H182,385,30. Halte Gedong Kuning (JEC),Gedong Kuning (JEC),TPKPU,Shelter,-7.7985527777,110.402877778,2007.0,Sedang,lantai depan bawah keropos,valid,
+H183,386,31. Halte Kusumanegara (Gedung Juang),Kusumanegara (Gedung Juang),TPKPU,Shelter,-7.80223888904001,110.399977778,2007.0,Sedang,kaca pintu rusak,valid,
+H184,387,32. Halte Kusumanegara (Gembiro Loka),Kusumanegara (Gembiro Loka),TPKPU,Shelter,-7.80233055557,110.398777778,2007.0,Sedang,kunci dan pegangan pintu rusak,valid,
+H185,388,33. Halte Kusumanegara 3,Kusumanegara 3,TPKPU,Shelter,-7.80210833337,110.393030555,2007.0,Sedang,"asbes ternit, kaca ventilasi rusak",valid,
+H186,389,34. Halte Kusumanegara 2,Kusumanegara 2,TPKPU,Shelter,-7.80185555552001,110.383461111,2007.0,Sedang,"rollingdoor, ventilasi rusak",valid,
+H187,390,35. Halte Kusumanegara 1,Kusumanegara 1,TPKPU,Shelter,-7.80194722215,110.382177778,2007.0,Sedang,"rolingdoor rusak, pegangan tangga rusak, mesin goyang",valid,
+H188,391,36. Halte Pakualaman,Pakualaman,TPKPU,Shelter,-7.80166111116001,110.375761111,2007.0,Sedang,"mesin kadang eror, keropos, bocor",valid,
+H189,392,37. Halte Museum Biologi,Museum Biologi,TPKPU,Shelter,-7.80170833349,110.374111111,2007.0,Sedang,"pintu tidak bisa di kunci, atap bocor",valid,
+H190,394,39. Halte Senopati 1,Senopati 1,TPKPU,Shelter,-7.80152222233001,110.366994445,2007.0,Sedang,"atap, ventilasi perlu diperbaiki",valid,
+H191,395,40. Halte Senopoti 2,Senopoti 2,TPKPU,Shelter,-7.8014277774,110.367577778,2007.0,Sedang,"atap, lantai, tangga, kipas perlu diganti",valid,
+H192,396,41. Halte KHA Dahlan 1,KHA Dahlan 1,TPKPU,Shelter,-7.80125555556,110.360144444,2007.0,Sedang,"ventilasi, rolingdoor, mesin kadang eror",valid,
+H192,397,42. Halte KHA Dahlan 2,KHA Dahlan 2,TPKPU,Shelter,-7.80116228733,110.360584994,2007.0,Baik,,valid,
+H193,398,43. Halte Ngabean,Ngabean,TPKPU,Shelter,-7.80379999991001,110.356377778,2007.0,Baik,"lampu, pintu, ventilasi, kipas, mesin bisa geser, lantai kropos",valid,
+H194,399,44. Halte Tejokusuman,Tejokusuman,TPKPU,Shelter,-7.80795520627,110.356016697,2007.0,Baik,"pintu rusak, kosong",valid,
+H195,400,45. Halte Patehan Kidul 1 (MT Haryono),Patehan Kidul 1 (MT Haryono),TPKPU,Shelter,-7.81326388876,110.357308334,2007.0,Sedang,"pintu rusak, kosong",valid,
+H196,401,46. Halte MT Haryono 2,MT Haryono 2,TPKPU,Shelter,-7.81346666671,110.358172222,2007.0,Sedang,"rollingdoor, ternit, kipas rusak, mesin sering mati",valid,
+H197,402,47. Halte Katamso 1 (Purawisata),Katamso 1 (Purawisata),TPKPU,Shelter,-7.80871944445001,110.369111111,2007.0,Rusak,"ventilasi rusak, halte kosong",valid,
+H198,403,48. Halte Kol.Sugiono 1,Kol.Sugiono 1,TPKPU,Shelter,-7.81483333323999,110.37005,2007.0,Sedang,"mesin rusak, kunci rolingdoor, lampu mati, ternit rusak",valid,
+H199,404,49. Halte Kol. Sugiono 2,Kol. Sugiono 2,TPKPU,Shelter,-7.81520548995,110.371858015,2007.0,Sedang,"mesin eror, pintu rusak, kursi rusak, ventilasi rusak",valid,
+H200,406,51. Halte Sorogenen,Sorogenen,TPKPU,Shelter,-7.82476388864999,110.379222222,2007.0,Rusak,"rollingdoor, ternit rusak",valid,
+H201,407,52. Halte Nitikan,Nitikan,TPKPU,Shelter,-7.82484722212999,110.379997222,2007.0,Sedang,"kunci pintu, lampu, pegangan tangga, kipas rusak",valid,
+H202,410,55. Halte SMK Muhammdiyah 3,SMK Muhammdiyah 3,TPKPU,Shelter,-7.82259444443,110.389594444,2007.0,Sedang,"kunci pintu, kipas rusak",valid,
+H203,411,56. Halte Giwangan,Giwangan,TPKPU,Shelter,-7.83400555575,110.392608333,2007.0,Baik,kipas rusak,valid,
+H204,412,57. Halte Tegal Gendu 2,Tegal Gendu 2,TPKPU,Shelter,-7.82589444435001,110.391325,2007.0,Rusak,pintu rusak,valid,
+H205,413,58. Halte Tegal Gendu 1,Tegal Gendu 1,TPKPU,Shelter,-7.82606666667,110.391761111,2015.0,Rusak,pintu rusak,valid,
+H206,414,59. Halte Ngeksigondo (Diklat PU),Ngeksigondo (Diklat PU),TPKPU,Shelter,-7.81899166659999,110.395102778,2007.0,Sedang,pintu rusak,valid,
+H207,415,60. Halte Ngeksigondo Basen,Ngeksigondo Basen,TPKPU,Shelter,-7.81927489408,110.395127032,2007.0,Sedang,,valid,
+H069,416,61. Halte Gedong Kuning (Dep. Kehutanan),Gedong Kuning (Dep. Kehutanan),TPKPU,Shelter,-7.81957222212,110.401141667,2007.0,Sedang,"lampu, kipas, ventilasi rusak",valid,
+H208,417,62. Halte Gedong Kuning (Banguntapan),Gedong Kuning (Banguntapan),TPKPU,Shelter,-7.80729444449001,110.402244445,2007.0,Sedang,"kunci pintu, lampu, kipas rusak",valid,
+H209,418,Halte Jl Solo Maguwo,Jl Solo Maguwo,TPKPU,Shelter,-7.78341827721,110.430926225,2007.0,Sedang,"mesin sering eror, atap bocor, kipas, lampu perlu diperbaiki",valid,
+H210,419,Halte Prambanan,Prambanan,TPKPU,Shelter,-7.75553731137001,110.489778635,2007.0,Sedang,"kunci pintu, kipas, meja kasir, ventilasi, pegangan tangga perlu diperbaiki",valid,
+H211,420,Halte Jl Solo Kalasan,Jl Solo Kalasan,TPKPU,Shelter,-7.76976264644,110.469149206,2007.0,Sedang,"kosong, atap dan ventilasi perlu diperbaiki",valid,
+H212,421,Halte Jl. Solo KR 1,Jl. Solo KR 1,TPKPU,Shelter,-7.78173791198,110.450615765,2007.0,Sedang,"kunci pintu, rotari tangga, mesin dan kipas perlu diperbaiki",valid,
+H213,422,Halte Jl Solo KR 2,Jl Solo KR 2,TPKPU,Shelter,-7.78261450399,110.448669757,2007.0,Sedang,"kosong, pintu, atap dan ventilasi perlu diperbaiki",valid,
+H214,423,Halte Gedong Kuning Wonocatur,Gedong Kuning Wonocatur,TPKPU,Shelter,-7.79850399262001,110.40624582,2007.0,Sedang,"kunci pintu rusak, listrik off",valid,
+H215,425,Halte Yos Sudarso,Yos Sudarso,TPKPU,Shelter,-7.78731780501999,110.375371601,2007.0,Sedang,ventilasi perlu diperbaiki,valid,
+H185,427,Halte Kusuma Negara 4,Kusuma Negara 4,TPKPU,Shelter,-7.80213808261,110.393128109,2007.0,Sedang,"rolingdoor tidak bisa dikunci, kanopi depan bermasalah dengan bus baru",valid,
+H082,428,Halte Tamsis,Tamsis,TPKPU,Shelter,-7.81366872261001,110.376541797,2007.0,Sedang,"ventilasi, pintu, lampu, lantai keropos",valid,
+H216,430,Halte PSKY,PSKY,TPKPU,Shelter,-7.81649046752001,110.384790442,2007.0,Baik,"lantai tangga, ventilasi, kunci pintu, lampu, kursi rusak",valid,
+H217,431,Halte RSI Hidayatullah,RSI Hidayatullah,TPKPU,Shelter,-7.81548255017,110.38776796,2015.0,Sedang,"kunci pintu, lampu, kursi rusak",valid,
+H218,378,23. Halte Mall Sahid (Babarsari),Mall Sahid (Babarsari),TPKPU,Shelter,-7.77955668929,110.414491667,2007.0,Sedang,"ventilasi, mesin eror, rotari tangga, talang air, dan pintu perlu diperbaiki",valid,
+H219,393,38. Halte Katamso 2,Katamso 2,TPKPU,Shelter,-7.80275981237999,110.369249116,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H077,405,50. Halte PA Muhammadiyah,PA Muhammadiyah,TPKPU,Shelter,-7.81686111122999,110.375975,2007.0,Baik,jadi stp,valid,
+H079,408,53. Halte Tegalturi 2,Tegalturi 2,TPKPU,Shelter,-7.82552500009001,110.3869,2017.0,Baik,berubah jadi STP/ PORTABLE,tidak_valid,berubah jadi STP/ PORTABLE
+H220,409,54. Halte UAD,UAD,TPKPU,Shelter,-7.82060555554,110.388552777,2007.0,Baik,ganti STP/ PORTABLE,valid,
+H010,424,Halte Kotabaru,Kotabaru,TPKPU,Shelter,-7.78453005200001,110.371333736,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
+H079,429,Halte Tegalturi 1,Tegalturi 1,TPKPU,Shelter,-7.82530023283,110.387085329,2007.0,Baik,berubah jadi STP/ PORTABLE,tidak_valid,berubah jadi STP/ PORTABLE
+H221,432,Halte UAD,UAD,TPKPU,Shelter,-7.81649939851001,110.382811775,,Baik,,valid,
+H222,433,Halte Lowanu,Lowanu,TPKPU,Shelter,-7.81931069853,110.376269557,,Baik,tidak ditemukan,tidak_valid,tidak ditemukan
