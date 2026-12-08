@@ -1,9 +1,0 @@
-Baris awal: 267
-Duplikat persis dibuang (nama+koordinat sama): 2
-Status: valid=204, tidak_valid=61
-Catatan: kolom 'kondisi' tidak dipercaya untuk baris tidak_valid (semuanya tercatat 'Baik' padahal halte tidak ditemukan).
-Titik halte setelah dedup: 265
-Node setelah penggabungan (<= 50 m & nama dasar sama, atau <= 15 m): 222
-  node gabungan (>1 titik): 41
-  node gabungan yang namanya beda (perlu dicek manual, kolom perlu_cek): 7
-  node valid: 180, tidak_valid: 42

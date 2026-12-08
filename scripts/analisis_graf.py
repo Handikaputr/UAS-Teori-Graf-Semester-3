@@ -1,14 +1,16 @@
 """
 Analisis ketahanan jaringan Trans Jogja (graf halte).
 
-Pakai:
-    python scripts/analisis_graf.py --nodes data/processed/nodes.csv --edges data/processed/edges.csv --out results/analysis/
-Opsi:
+Pakai (tanpa parameter, jalankan olah_data.py dulu):
+    python scripts/analisis_graf.py
+Opsi (boleh diabaikan):
     --k 30        jumlah halte yang dihapus di simulasi
-    --ulang 10    jumlah ulangan skenario acak (makin besar makin lama)
+    --ulang 30    jumlah ulangan skenario acak (makin besar makin lama)
     --seed 42     biar hasil acak bisa diulang
+    --nodes / --edges / --out   ganti lokasi file kalau perlu
 
 Keluaran (folder --out):
+    sentralitas_gephi.csv  sama seperti sentralitas.csv tapi kolom kunci bernama Id (siap import Gephi)
     sentralitas.csv     degree, strength, betweenness, closeness, jumlah rute, articulation point
     dampak_satu_halte.csv  dampak kalau SATU halte ditutup
     simulasi.csv        kurva ketahanan: acak vs serangan terarah
@@ -16,8 +18,11 @@ Keluaran (folder --out):
     peta_jaringan.png   peta jaringan (ukuran = betweenness, merah = articulation point)
 """
 import argparse, os, random
+from pathlib import Path
 import pandas as pd
 import networkx as nx
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 # ---------- 1. Bangun graf ----------
@@ -165,9 +170,10 @@ def gambar_peta(G, sen, path, top_label=10):
 # ---------- main ----------
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--nodes", required=True); ap.add_argument("--edges", required=True)
-    ap.add_argument("--out", default="analisis"); ap.add_argument("--k", type=int, default=30)
-    ap.add_argument("--ulang", type=int, default=10); ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--nodes", default=str(ROOT / "data/processed/nodes.csv"))
+    ap.add_argument("--edges", default=str(ROOT / "data/processed/edges.csv"))
+    ap.add_argument("--out", default=str(ROOT / "results/analysis")); ap.add_argument("--k", type=int, default=30)
+    ap.add_argument("--ulang", type=int, default=30); ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
 
@@ -176,6 +182,7 @@ if __name__ == "__main__":
     for k, v in ringkasan(G).items(): print(f"{k:20s}{v}")
 
     sen = tabel_sentralitas(G); sen.to_csv(f"{a.out}/sentralitas.csv", index=False)
+    sen.rename(columns={"halte": "Id"}).to_csv(f"{a.out}/sentralitas_gephi.csv", index=False)
     print("\n== Top 10 betweenness ==");  print(sen.head(10).round(3).to_string(index=False))
 
     gambar_peta(G, sen, f"{a.out}/peta_jaringan.png")
