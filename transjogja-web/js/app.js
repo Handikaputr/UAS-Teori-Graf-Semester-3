@@ -3,15 +3,30 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, d = 3) => (+x).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = x => fmt(x * 100, 1) + '%';
-const C = { green: '#1b7f4b', forest: '#0e2f22', yellow: '#f5cf2e', pink: '#e94b8b', edge: '#a3c19d', grey: '#7f9a86', unserved: '#858b88' };
+const C = { green: '#1b7f4b', forest: '#0e2f22', yellow: '#f5cf2e', pink: '#e94b8b', edge: '#a3c19d', grey: '#7f9a86', unserved: '#858b88', terminal: '#2474c6' };
 const INCIDENTS = [
   { icon: '🔥', name: 'Kebakaran' }, { icon: '⚔️', name: 'Tawuran' },
   { icon: '📢', name: 'Demo' }, { icon: '🎉', name: 'Event' },
   { icon: '🚧', name: 'Kecelakaan' }, { icon: '🌧️', name: 'Banjir' }
 ];
+const TILE_ZOOM = 12, TILE_SIZE = 256, mapTiles = new Map();
+const TILE_LAYERS = {
+  map: {
+    url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+    credit: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'
+  },
+  satellite: {
+    url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+    credit: 'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+  },
+  roads: {
+    url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
+    credit: 'Map tiles © Esri, HERE, Garmin, USGS, and OpenStreetMap contributors'
+  }
+};
 
 let G, M, alive, served, e0, sel = -1, hover = -1, W = 0, H = 0, dpr = 1, wp = [], top = new Set();
-let incidents = [], impRows = null, lastSim = null, orders = {}, seedRand = 1;
+let incidents = [], impRows = null, lastSim = null, orders = {}, seedRand = 1, mapProjection = null;
 const view = { z: 1, x: 0, y: 0 };
 const cv = $('#map'), ctx = cv.getContext('2d');
 
@@ -62,10 +77,16 @@ function updateTop() {
 }
 function fit() {
   if (!G || !W) return;
-  const lat0 = G.nodes.reduce((s, n) => s + n.lat, 0) / G.n, kx = Math.cos(lat0 * Math.PI / 180);
-  const px = G.nodes.map(n => n.lon * kx), py = G.nodes.map(n => -n.lat);
+  const world = TILE_SIZE * 2 ** TILE_ZOOM;
+  const points = G.nodes.map(n => {
+    const lat = Math.max(-85.05112878, Math.min(85.05112878, n.lat)) * Math.PI / 180;
+    const sin = Math.sin(lat);
+    return [(n.lon + 180) / 360 * world, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * world];
+  });
+  const px = points.map(p => p[0]), py = points.map(p => p[1]);
   const x0 = Math.min(...px), y0 = Math.min(...py), w = Math.max(...px) - x0 || 1, h = Math.max(...py) - y0 || 1, pad = 36;
   const s = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+  mapProjection = { x0, y0, scale: s };
   wp = px.map((x, i) => [(x - x0) * s, (py[i] - y0) * s]);
   view.z = 1; view.x = (W - w * s) / 2; view.y = (H - h * s) / 2;
 }
@@ -76,16 +97,53 @@ function resize() {
 new ResizeObserver(resize).observe(cv.parentElement);
 const sx = i => wp[i][0] * view.z + view.x, sy = i => wp[i][1] * view.z + view.y;
 
+function tileImage(zoom, x, y) {
+  const layer = $('#mapLayer').value, key = `${layer}/${zoom}/${x}/${y}`;
+  if (mapTiles.has(key)) return mapTiles.get(key);
+  const image = new Image();
+  mapTiles.set(key, image);
+  image.onload = draw;
+  image.onerror = () => mapTiles.set(key, null);
+  image.src = TILE_LAYERS[layer].url(zoom, x, y);
+  return image;
+}
+function drawBasemap() {
+  if (!mapProjection || $('#mapLayer').value === 'graph') return;
+  const tileZoom = Math.min(19, TILE_ZOOM + Math.max(0, Math.ceil(Math.log2(view.z))));
+  const tileScale = 2 ** (tileZoom - TILE_ZOOM), tileWorldSize = TILE_SIZE / tileScale;
+  const scale = mapProjection.scale * view.z, world = TILE_SIZE * 2 ** TILE_ZOOM;
+  const left = Math.max(0, mapProjection.x0 - view.x / scale), top = Math.max(0, mapProjection.y0 - view.y / scale);
+  const right = Math.min(world, mapProjection.x0 + (W - view.x) / scale), bottom = Math.min(world, mapProjection.y0 + (H - view.y) / scale);
+  const maxTile = 2 ** tileZoom - 1;
+  for (let x = Math.max(0, Math.floor(left * tileScale / TILE_SIZE)); x <= Math.min(maxTile, Math.floor(right * tileScale / TILE_SIZE)); x++) {
+    for (let y = Math.max(0, Math.floor(top * tileScale / TILE_SIZE)); y <= Math.min(maxTile, Math.floor(bottom * tileScale / TILE_SIZE)); y++) {
+      const image = tileImage(tileZoom, x, y);
+      if (!image || !image.complete || !image.naturalWidth) continue;
+      const px = (x * tileWorldSize - mapProjection.x0) * scale + view.x;
+      const py = (y * tileWorldSize - mapProjection.y0) * scale + view.y;
+      ctx.drawImage(image, px, py, tileWorldSize * scale, tileWorldSize * scale);
+    }
+  }
+}
+function updateMapLayer() {
+  const layer = TILE_LAYERS[$('#mapLayer').value];
+  $('#mapCredit').innerHTML = layer ? layer.credit : '';
+  $('#mapCredit').hidden = !layer;
+}
+$('#mapLayer').onchange = () => { updateMapLayer(); draw(); };
+updateMapLayer();
+
 function radius(i) {
   const v = vals(), mx = Math.max(...v) || 1;
   return (2 + 9 * Math.pow(Math.max(v[i], 0) / mx, .6)) * Math.min(1.5, Math.pow(view.z, .3));
 }
+function isTerminal(i) { return /\bterminal\b/i.test(G.nodes[i].id); }
 function updateServed() {
   served.fill(0);
   const queue = new Int32Array(G.n);
   let head = 0, tail = 0;
   for (let i = 0; i < G.n; i++) {
-    if (alive[i] && /\bterminal\b/i.test(G.nodes[i].id)) {
+    if (alive[i] && isTerminal(i)) {
       served[i] = 1;
       queue[tail++] = i;
     }
@@ -105,6 +163,7 @@ function label(t, x, y, bold, color = C.forest) {
 function draw() {
   if (!G || !wp.length) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  drawBasemap();
   ctx.strokeStyle = C.edge; ctx.lineCap = 'round';
   const zf = Math.min(1.6, Math.sqrt(view.z));
   for (const e of G.edges) {
@@ -124,13 +183,15 @@ function draw() {
     }
     if (i === sel) { ctx.beginPath(); ctx.arc(x, y, radius(i) + 6, 0, 7); ctx.fillStyle = C.yellow; ctx.fill(); }
     ctx.beginPath(); ctx.arc(x, y, radius(i), 0, 7);
-    ctx.fillStyle = served[i] ? (M.ap[i] ? C.pink : C.green) : C.unserved; ctx.fill();
+    ctx.fillStyle = !served[i] ? C.unserved : isTerminal(i) ? C.terminal : M.ap[i] ? C.pink : C.green; ctx.fill();
     if (top.has(i) || i === sel) { ctx.lineWidth = 2; ctx.strokeStyle = C.forest; ctx.stroke(); }
   }
   for (const i of G.nodes.keys()) if (alive[i] && !served[i])
     label('tidak ada layanan', sx(i) + radius(i) + 3, sy(i) + 4, true, C.unserved);
-  for (const i of top) if (alive[i] && served[i]) label(G.nodes[i].id, sx(i) + radius(i) + 3, sy(i) + 4, true);
-  for (const i of [sel, hover]) if (i >= 0 && !top.has(i) && served[i]) label(G.nodes[i].id, sx(i) + radius(i) + 4, sy(i) + 4, true);
+  for (const i of G.nodes.keys()) if (alive[i] && isTerminal(i))
+    label(`🚌 ${G.nodes[i].id}`, sx(i) + radius(i) + 3, sy(i) + 4, true, C.terminal);
+  for (const i of top) if (alive[i] && served[i] && !isTerminal(i)) label(G.nodes[i].id, sx(i) + radius(i) + 3, sy(i) + 4, true);
+  for (const i of [sel, hover]) if (i >= 0 && !top.has(i) && served[i] && !isTerminal(i)) label(G.nodes[i].id, sx(i) + radius(i) + 4, sy(i) + 4, true);
 }
 function pick(mx, my) {
   let b = -1, bd = 1e9;

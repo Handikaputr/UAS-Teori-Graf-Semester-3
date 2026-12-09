@@ -20,9 +20,19 @@
 <main class="work">
   <section class="map-card" aria-label="Peta jaringan halte">
     <canvas id="map"></canvas>
+    <label class="map-layer-control">Layer
+      <select id="mapLayer" aria-label="Pilih layer peta">
+        <option value="map">Map</option>
+        <option value="satellite">Satelit</option>
+        <option value="roads">Jalan</option>
+        <option value="graph">Graf saja</option>
+      </select>
+    </label>
+    <div id="mapCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
     <div id="tip"></div>
     <div class="legend">
       <span><i style="background:#1b7f4b"></i>Halte biasa</span>
+      <span><i style="background:#2474c6"></i>🚌 Terminal</span>
       <span><i style="background:#e94b8b"></i>Articulation point (jaringan putus kalau ditutup)</span>
       <span><i style="background:#858b88"></i>Tidak ada layanan (terputus dari terminal)</span>
       <span><i style="background:#fff;border:2px solid #0e2f22"></i>8 teratas menurut ukuran node</span>
