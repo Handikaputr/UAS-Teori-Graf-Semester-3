@@ -6,13 +6,15 @@
 <title>Ketahanan jaringan Trans Jogja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=map-colors-3">
 </head>
 <body>
+<div class="app-shell">
 <header class="top">
-  <div>
+  <div class="top-copy">
+    <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="eyebrow">TRANS JOGJA · NETWORK RESILIENCE</span>
     <h1>Ketahanan jaringan Trans Jogja</h1>
-    <p>Setiap halte adalah simpul, setiap ruas antar halte adalah sisi. Tutup halte satu per satu atau serang yang paling penting, lalu lihat jaringan bertahan atau pecah.</p>
   </div>
   <dl id="summary"></dl>
 </header>
@@ -20,6 +22,8 @@
 <main class="work">
   <section class="map-card" aria-label="Peta jaringan halte">
     <canvas id="map"></canvas>
+    <canvas id="pulseMap" aria-hidden="true"></canvas>
+    <div class="map-title"><span class="live-dot"></span> Peta jaringan <span class="map-title-detail">· Yogyakarta</span></div>
     <label class="map-layer-control">Layer
       <select id="mapLayer" aria-label="Pilih layer peta">
         <option value="map">Map</option>
@@ -31,8 +35,8 @@
     <div id="mapCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
     <div id="tip"></div>
     <div class="legend">
-      <span><i style="background:#1b7f4b"></i>Halte biasa</span>
-      <span><i style="background:#2474c6"></i>🚌 Terminal</span>
+      <span class="stop-key"><i></i>Halte biasa</span>
+      <span class="terminal-key"><i></i>🚌 Terminal</span>
       <span><i style="background:#e94b8b"></i>Articulation point (jaringan putus kalau ditutup)</span>
       <span><i style="background:#858b88"></i>Tidak ada layanan (terputus dari terminal)</span>
       <span><i style="background:#fff;border:2px solid #0e2f22"></i>8 teratas menurut ukuran node</span>
@@ -46,8 +50,13 @@
     </div>
   </section>
 
-  <aside class="side">
-    <section>
+  <aside class="side" aria-label="Kontrol dan informasi jaringan">
+    <div class="side-heading">
+      <span class="eyebrow">NETWORK CONTROL</span>
+      <h2>Ruang kendali</h2>
+      <p>Atur tampilan dan uji ketahanan jaringan.</p>
+    </div>
+    <section class="side-card">
       <h2>Tampilan</h2>
       <label class="f">Ukuran node
         <select id="sizeBy">
@@ -58,7 +67,7 @@
       <div class="row"><button class="btn g" id="fit">Pas ke layar</button></div>
     </section>
 
-    <section>
+    <section class="side-card">
       <h2>Tutup halte</h2>
       <label class="f">Skenario
         <select id="mode">
@@ -78,60 +87,67 @@
       <p class="muted" id="vComp"></p>
     </section>
 
-    <section id="info">
+    <section id="info" class="side-card">
       <h2>Halte dipilih</h2>
       <p class="muted">Klik halte di peta atau baris di tabel.</p>
     </section>
   </aside>
 </main>
 
-<section class="lower">
-  <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-t="cent">Sentralitas</button>
-    <button role="tab" aria-selected="false" data-t="imp">Dampak tutup satu halte</button>
-    <button role="tab" aria-selected="false" data-t="sim">Kurva ketahanan</button>
-  </div>
-
-  <div class="pane" id="p-cent">
-    <div class="bar">
-      <label class="w">Cari halte<input type="search" id="q" placeholder="mis. Ngabean"></label>
-      <button class="btn g" data-csv="cent">Unduh CSV</button>
+<details class="lower" id="analysisDrawer">
+  <summary class="drawer-toggle" id="drawerToggle" aria-expanded="false" aria-controls="drawerContent">
+    <span class="drawer-chevron" aria-hidden="true">⌃</span>
+    <span id="drawerLabel">Tampilkan analisis jaringan</span>
+  </summary>
+  <div class="drawer-content" id="drawerContent">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="cent">Sentralitas</button>
+      <button role="tab" aria-selected="false" data-t="imp">Dampak tutup satu halte</button>
+      <button role="tab" aria-selected="false" data-t="sim">Kurva ketahanan</button>
     </div>
-    <div class="tbl"><table id="tCent"></table></div>
-  </div>
 
-  <div class="pane" id="p-imp" hidden>
-    <div class="bar"><span class="note" id="impNote">Menghitung...</span><button class="btn g" data-csv="imp">Unduh CSV</button></div>
-    <div class="tbl"><table id="tImp"></table></div>
-    <section class="key-group">
-      <h3>Node kunci</h3>
-      <p class="note">10 halte yang jika ditutup menurunkan efisiensi global paling besar.</p>
-      <div class="tbl"><table id="tKey"></table></div>
-    </section>
-    <p class="note sum">Turun efisiensi: seberapa banyak kemudahan perjalanan antar halte hilang saat satu halte ditutup. Turun LCC: halte lain yang ikut terputus dari komponen terbesar.</p>
-  </div>
-
-  <div class="pane" id="p-sim" hidden>
-    <div class="bar">
-      <label>Halte dihapus<input type="number" id="sK" value="30" min="5" max="120"></label>
-      <label>Ulangan acak<input type="number" id="sU" value="30" min="1" max="200"></label>
-      <label>Seed<input type="number" id="sS" value="42"></label>
-      <button class="btn p" id="run">Jalankan simulasi</button>
-      <button class="btn g" data-csv="sim" id="dlSim" disabled>Unduh CSV</button>
-      <span class="note" id="simNote"></span>
-    </div>
-    <div class="chartbox">
-      <div class="row" style="margin-bottom:6px">
-        <label><input type="radio" name="met" value="lcc" checked> Komponen terbesar (LCC)</label>
-        <label><input type="radio" name="met" value="eff"> Efisiensi global</label>
+    <div class="pane" id="p-cent">
+      <div class="bar">
+        <label class="w">Cari halte<input type="search" id="q" placeholder="mis. Ngabean"></label>
+        <button class="btn g" data-csv="cent">Unduh CSV</button>
       </div>
-      <canvas id="chart"></canvas>
+      <div class="tbl"><table id="tCent"></table></div>
     </div>
-    <div class="tbl sum"><table id="tSim"></table></div>
+
+    <div class="pane" id="p-imp" hidden>
+      <div class="bar"><span class="note" id="impNote">Menghitung...</span><button class="btn g" data-csv="imp">Unduh CSV</button></div>
+      <div class="tbl"><table id="tImp"></table></div>
+      <section class="key-group">
+        <h3>Node kunci</h3>
+        <p class="note">10 halte yang jika ditutup menurunkan efisiensi global paling besar.</p>
+        <div class="tbl"><table id="tKey"></table></div>
+      </section>
+      <p class="note sum">Turun efisiensi: seberapa banyak kemudahan perjalanan antar halte hilang saat satu halte ditutup. Turun LCC: halte lain yang ikut terputus dari komponen terbesar.</p>
+    </div>
+
+    <div class="pane" id="p-sim" hidden>
+      <div class="bar">
+        <label>Halte dihapus<input type="number" id="sK" value="30" min="5" max="120"></label>
+        <label>Ulangan acak<input type="number" id="sU" value="30" min="1" max="200"></label>
+        <label>Seed<input type="number" id="sS" value="42"></label>
+        <button class="btn p" id="run">Jalankan simulasi</button>
+        <button class="btn g" data-csv="sim" id="dlSim" disabled>Unduh CSV</button>
+        <span class="note" id="simNote"></span>
+      </div>
+      <div class="chartbox">
+        <div class="row" style="margin-bottom:6px">
+          <label><input type="radio" name="met" value="lcc" checked> Komponen terbesar (LCC)</label>
+          <label><input type="radio" name="met" value="eff"> Efisiensi global</label>
+        </div>
+        <canvas id="chart"></canvas>
+      </div>
+      <div class="tbl sum"><table id="tSim"></table></div>
+    </div>
   </div>
-</section>
+</details>
+</div>
 
 <script src="js/graph.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=map-colors-3"></script>
 </body>
 </html>

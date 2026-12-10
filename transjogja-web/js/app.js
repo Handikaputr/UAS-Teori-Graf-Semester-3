@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, d = 3) => (+x).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = x => fmt(x * 100, 1) + '%';
-const C = { green: '#1b7f4b', forest: '#0e2f22', yellow: '#f5cf2e', pink: '#e94b8b', edge: '#a3c19d', grey: '#7f9a86', unserved: '#858b88', terminal: '#2474c6' };
+const C = { stop: '#1685ff', outline: '#281047', yellow: '#f5cf2e', pink: '#e94b8b', edge: '#75baff', grey: '#7f9a86', unserved: '#858b88', terminal: '#ff1744' };
 const INCIDENTS = [
   { icon: '🔥', name: 'Kebakaran' }, { icon: '⚔️', name: 'Tawuran' },
   { icon: '📢', name: 'Demo' }, { icon: '🎉', name: 'Event' },
@@ -29,6 +29,7 @@ let G, M, alive, served, e0, sel = -1, hover = -1, W = 0, H = 0, dpr = 1, wp = [
 let incidents = [], impRows = null, lastSim = null, orders = {}, seedRand = 1, mapProjection = null;
 const view = { z: 1, x: 0, y: 0 };
 const cv = $('#map'), ctx = cv.getContext('2d');
+const pulseCv = $('#pulseMap'), pulseCtx = pulseCv.getContext('2d');
 
 /* ---------- muat data ---------- */
 async function boot() {
@@ -93,6 +94,7 @@ function fit() {
 function resize() {
   dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight;
   cv.width = W * dpr; cv.height = H * dpr; fit(); draw(); drawChart();
+  pulseCv.width = W * dpr; pulseCv.height = H * dpr;
 }
 new ResizeObserver(resize).observe(cv.parentElement);
 const sx = i => wp[i][0] * view.z + view.x, sy = i => wp[i][1] * view.z + view.y;
@@ -156,7 +158,7 @@ function updateServed() {
     }
   }
 }
-function label(t, x, y, bold, color = C.forest) {
+function label(t, x, y, bold, color = C.outline) {
   ctx.font = `${bold ? 700 : 500} 12px 'Instrument Sans',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = '#e3efdb';
   ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
 }
@@ -183,8 +185,9 @@ function draw() {
     }
     if (i === sel) { ctx.beginPath(); ctx.arc(x, y, radius(i) + 6, 0, 7); ctx.fillStyle = C.yellow; ctx.fill(); }
     ctx.beginPath(); ctx.arc(x, y, radius(i), 0, 7);
-    ctx.fillStyle = !served[i] ? C.unserved : isTerminal(i) ? C.terminal : M.ap[i] ? C.pink : C.green; ctx.fill();
-    if (top.has(i) || i === sel) { ctx.lineWidth = 2; ctx.strokeStyle = C.forest; ctx.stroke(); }
+    ctx.fillStyle = !served[i] ? C.unserved : isTerminal(i) ? C.terminal : C.stop; ctx.fill();
+    if (M.ap[i]) { ctx.lineWidth = 2.5; ctx.strokeStyle = C.pink; ctx.stroke(); }
+    else if (top.has(i) || i === sel) { ctx.lineWidth = 2; ctx.strokeStyle = C.outline; ctx.stroke(); }
   }
   for (const i of G.nodes.keys()) if (alive[i] && !served[i])
     label('tidak ada layanan', sx(i) + radius(i) + 3, sy(i) + 4, true, C.unserved);
@@ -192,6 +195,30 @@ function draw() {
     label(`🚌 ${G.nodes[i].id}`, sx(i) + radius(i) + 3, sy(i) + 4, true, C.terminal);
   for (const i of top) if (alive[i] && served[i] && !isTerminal(i)) label(G.nodes[i].id, sx(i) + radius(i) + 3, sy(i) + 4, true);
   for (const i of [sel, hover]) if (i >= 0 && !top.has(i) && served[i] && !isTerminal(i)) label(G.nodes[i].id, sx(i) + radius(i) + 4, sy(i) + 4, true);
+}
+function drawTerminalPulse(now) {
+  pulseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pulseCtx.clearRect(0, 0, W, H);
+  if (G) {
+    for (let i = 0; i < G.n; i++) {
+      if (!alive[i] || !isTerminal(i)) continue;
+      const x = sx(i), y = sy(i);
+      if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+
+      const phase = ((now / 1700 + i * .173) % 1 + 1) % 1;
+      const base = radius(i);
+      const ring = base + 5 + phase * 25;
+      pulseCtx.beginPath();
+      pulseCtx.arc(x, y, ring, 0, Math.PI * 2);
+      pulseCtx.strokeStyle = `rgba(255, 23, 68, ${.82 * (1 - phase)})`;
+      pulseCtx.lineWidth = Math.max(1, 2.5 * (1 - phase));
+      pulseCtx.shadowColor = 'rgba(255, 23, 68, .8)';
+      pulseCtx.shadowBlur = 12 * (1 - phase);
+      pulseCtx.stroke();
+      pulseCtx.shadowBlur = 0;
+    }
+  }
+  requestAnimationFrame(drawTerminalPulse);
 }
 function pick(mx, my) {
   let b = -1, bd = 1e9;
@@ -297,6 +324,12 @@ $$('.tabs button').forEach(b => b.onclick = () => {
   $$('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.t);
   if (b.dataset.t === 'sim') drawChart();
 });
+$('#analysisDrawer').addEventListener('toggle', () => {
+  const open = $('#analysisDrawer').open;
+  $('#drawerToggle').setAttribute('aria-expanded', open);
+  $('#drawerLabel').textContent = open ? 'Sembunyikan analisis jaringan' : 'Tampilkan analisis jaringan';
+  if (open && !$('#p-sim').hidden) requestAnimationFrame(drawChart);
+});
 function table(el, cols, rows, sort, onSort, rowFn) {
   el.innerHTML = `<thead><tr>${cols.map(c => `<th data-k="${c[0]}" class="${sort && sort.k === c[0] ? 'on' : ''}">${c[1]}${sort && sort.k === c[0] ? (sort.d < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(rowFn).join('')}</tbody>`;
   if (onSort) el.querySelectorAll('th').forEach(th => th.onclick = () => onSort(th.dataset.k));
@@ -378,4 +411,5 @@ $$('[data-csv]').forEach(b => b.onclick = () => {
 });
 
 boot();
+requestAnimationFrame(drawTerminalPulse);
 })();
