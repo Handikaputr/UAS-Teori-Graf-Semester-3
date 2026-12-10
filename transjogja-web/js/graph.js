@@ -29,11 +29,117 @@ const TJ = (() => {
       const k = a < b ? a + '_' + b : b + '_' + a;
       if (seen.has(k)) return; seen.add(k);
       adj[a].push(b); adj[b].push(a);
-      edges.push({ a, b, w: +e.Weight || 1, d: +e.jarak_m || 0 });
+      edges.push({ a, b, w: +e.Weight || 1, d: +e.jarak_m || hav(nodes[a], nodes[b]), rs: e.routes || [] });
     });
     const strength = new Array(nodes.length).fill(0);
     edges.forEach(e => { strength[e.a] += e.w; strength[e.b] += e.w; });
-    return { nodes, edges, adj, strength, n: nodes.length };
+    /* rute per edge, tetangga per node, dan peta edge (dipakai Dijkstra) */
+    const routeNames = [...new Set(edges.flatMap(e => e.rs))].sort((x, y) => x.localeCompare(y, 'id', { numeric: true }));
+    const rix = new Map(routeNames.map((r, i) => [r, i]));
+    const nbr = nodes.map(() => []), emap = new Map();
+    edges.forEach(e => {
+      e.ri = e.rs.map(r => rix.get(r));
+      nbr[e.a].push({ v: e.b, e }); nbr[e.b].push({ v: e.a, e });
+      emap.set(e.a * nodes.length + e.b, e); emap.set(e.b * nodes.length + e.a, e);
+    });
+    return { nodes, edges, adj, strength, n: nodes.length, routeNames, nbr, emap };
+  }
+
+  /* jarak garis lurus dua halte (meter) */
+  function hav(p, q) {
+    const R = 6371000, r = Math.PI / 180, dLat = (q.lat - p.lat) * r, dLon = (q.lon - p.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(q.lat * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  /* Dijkstra murni pada jarak antar halte (meter), hanya lewat halte yang masih aktif
+     (halte asal boleh walau ditutup). Setelah jalur terpendek ketemu, rute bus tiap ruas dipilih
+     dengan DP supaya jumlah ganti bus paling sedikit. Ganti bus hanya terjadi di halte (checkpoint).
+     startRoute (opsional): bus yang baru dinaiki, ganti dari rute itu dihitung sebagai ganti bus.
+     Hasil: nodes, segR (rute tiap ruas), meters, transfers, order (urutan halte yang diselesaikan, untuk animasi). */
+  function plan(G, src, dst, alive, startRoute) {
+    const dist = new Float64Array(G.n).fill(Infinity), prev = new Int32Array(G.n).fill(-1);
+    const done = new Uint8Array(G.n), order = [], heap = [];
+    const push = (d, u) => {
+      heap.push([d, u]); let i = heap.length - 1;
+      while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; }
+    };
+    const pop = () => {
+      const top = heap[0], last = heap.pop();
+      if (heap.length) {
+        heap[0] = last; let i = 0;
+        for (;;) {
+          const l = 2 * i + 1, r = l + 1; let m = i;
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+          if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m;
+        }
+      }
+      return top;
+    };
+    dist[src] = 0; push(0, src);
+    while (heap.length) {
+      const [d, u] = pop();
+      if (done[u]) continue;
+      done[u] = 1; order.push(u);
+      if (u === dst) break;
+      for (const { v, e } of G.nbr[u]) {
+        if (!alive[v] || done[v]) continue;
+        const nd = d + e.d;
+        if (nd < dist[v]) { dist[v] = nd; prev[v] = u; push(nd, v); }
+      }
+    }
+    if (!done[dst]) return { ok: false, order };
+    const nodes = [];
+    for (let u = dst; u >= 0; u = prev[u]) nodes.push(u);
+    nodes.reverse();
+    const m = nodes.length - 1;
+    if (m === 0) return { ok: true, nodes, segR: [], cost: 0, meters: 0, transfers: 0, order };
+
+    /* pilih rute per ruas: minimalkan jumlah ganti bus di sepanjang jalur terpendek */
+    const es = [], cost = [], from = [], INF = 1e9;
+    for (let k = 0; k < m; k++) es.push(G.emap.get(nodes[k] * G.n + nodes[k + 1]));
+    for (let k = 0; k < m; k++) {
+      cost.push(new Map()); from.push(new Map());
+      for (const r of es[k].ri) {
+        let best = INF, bp = -1;
+        if (k === 0) best = startRoute == null || startRoute < 0 || r === startRoute ? 0 : 1;
+        else for (const [pr, pc] of cost[k - 1]) { const c = pc + (pr === r ? 0 : 1); if (c < best) { best = c; bp = pr; } }
+        cost[k].set(r, best); from[k].set(r, bp);
+      }
+    }
+    let er = -1, ec = INF;
+    for (const [r, c] of cost[m - 1]) if (c < ec) { ec = c; er = r; }
+    const segR = new Array(m);
+    for (let k = m - 1, r = er; k >= 0; k--) { segR[k] = r; r = from[k].get(r); }
+    let transfers = 0;
+    for (let k = 1; k < m; k++) if (segR[k] !== segR[k - 1]) transfers++;
+    return { ok: true, nodes, segR, cost: dist[dst], meters: dist[dst], transfers, order };
+  }
+
+  /* Bangun jaringan dari urutan halte tiap rute. nodes.csv hanya dipakai untuk koordinat. */
+  function fromRoutes(nodeRows, routeRows) {
+    const coord = new Map(nodeRows.map(r => [r.Id, r]));
+    const routes = new Map(), stops = new Map(), pairs = new Map(), missing = new Set();
+    for (const r of [...routeRows].sort((a, b) => a.urutan - b.urutan)) {
+      const name = r.nama_bersih;
+      if (!r.rute || !name) continue;
+      if (!coord.has(name)) { missing.add(name); continue; }
+      if (!routes.has(r.rute)) routes.set(r.rute, []);
+      const path = routes.get(r.rute), prev = path[path.length - 1];
+      if (prev === name) continue;
+      path.push(name);
+      if (!stops.has(name)) stops.set(name, new Set());
+      stops.get(name).add(r.rute);
+      if (prev) {
+        const key = JSON.stringify([prev, name].sort());
+        if (!pairs.has(key)) pairs.set(key, new Set());
+        pairs.get(key).add(r.rute);
+      }
+    }
+    const nodes = nodeRows.filter(r => stops.has(r.Id)).map(r => ({ ...r, jumlah_rute: stops.get(r.Id).size, rute: [...stops.get(r.Id)].sort().join(' ') }));
+    const edges = [...pairs].map(([key, set]) => { const [Source, Target] = JSON.parse(key); return { Source, Target, Weight: set.size, routes: [...set] }; });
+    return { nodes, edges, routes, missing: [...missing] };
   }
 
   /* Semua jarak terpendek (BFS) pada halte yang masih aktif.
@@ -168,5 +274,5 @@ const TJ = (() => {
     return rows;
   }
 
-  return { parseCSV, build, paths, betweenness, closeness, cutpoints, attackOrder, simulate, impact };
+  return { parseCSV, build, fromRoutes, plan, paths, betweenness, closeness, cutpoints, attackOrder, simulate, impact };
 })();

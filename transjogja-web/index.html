@@ -6,7 +6,7 @@
 <title>Ketahanan jaringan Trans Jogja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=sim-jalur-1">
+<link rel="stylesheet" href="css/style.css?v=sim-jalur-6">
 </head>
 <body>
 <div class="app-shell">
@@ -22,6 +22,7 @@
   <section class="map-card" aria-label="Peta jaringan halte">
     <canvas id="map"></canvas>
     <canvas id="pulseMap" aria-hidden="true"></canvas>
+    <div id="flash" aria-hidden="true"></div>
     <div class="map-panel view-panel">
       <label>Layer
         <select id="mapLayer">
@@ -36,25 +37,50 @@
         <output id="mapOpacityVal" for="mapOpacity">100%</output>
       </label>
     </div>
-    <form class="map-panel sim-panel" id="simForm">
-      <h2>Simulasi jalur</h2>
-      <div class="sim-row">
-        <select id="route" aria-label="Pilih jalur" disabled></select>
-        <button class="btn" id="simRun" type="submit" disabled>Run</button>
+    <section class="map-panel sim-panel" id="simPanel">
+      <h2>Simulasi</h2>
+      <form class="sim-form" id="simForm">
+        <div class="sim-row">
+          <select id="route" aria-label="Pilih jalur" disabled></select>
+          <button class="btn" id="simRun" type="submit" disabled>Run</button>
+        </div>
+        <div class="sim-progress" aria-hidden="true"><i id="simBar"></i></div>
+        <p id="simStatus" aria-live="polite">Pilih jalur lalu tekan Run.</p>
+      </form>
+      <button class="sim-toggle" id="tripToggle" type="button" aria-expanded="false" aria-controls="tripBox">
+        <span>Simulasi perjalanan</span><i aria-hidden="true">⌄</i>
+      </button>
+      <div id="tripBox" hidden>
+        <form id="tripForm" autocomplete="off">
+          <label>Asal <input id="tripFrom" list="stopList" placeholder="ketik nama halte"></label>
+          <label>Tujuan <input id="tripTo" list="stopList" placeholder="ketik nama halte"></label>
+          <datalist id="stopList"></datalist>
+          <div class="chk">
+            <label><input type="checkbox" id="follow" checked> Ikuti bus</label>
+            <label><input type="checkbox" id="exAnim" checked> Animasi Dijkstra</label>
+          </div>
+          <div class="row">
+            <button class="btn p" id="tripGo" type="submit">Cari jalur &amp; jalan</button>
+            <button class="btn y" id="tripHit" type="button" disabled>Serang halte di depan</button>
+            <button class="btn" id="tripStop" type="button">Reset</button>
+          </div>
+        </form>
+        <p id="tripStatus">Pilih dua halte, atau klik halte di peta lalu "Jadikan asal / tujuan".</p>
+        <ol id="tripLog"></ol>
       </div>
-      <div class="sim-progress" aria-hidden="true"><i id="simBar"></i></div>
-      <p id="simStatus" aria-live="polite">Pilih jalur lalu tekan Run.</p>
-    </form>
+    </section>
     <div id="tip"></div>
     <details class="map-panel legend" open>
       <summary>Keterangan</summary>
       <ul>
         <li class="stop-key"><i></i>Halte biasa</li>
-        <li class="terminal-key"><i></i>Terminal</li>
+        <li class="terminal-key"><i></i>Titik berangkat bus</li>
         <li><i style="background:#e94b8b"></i>Articulation point</li>
         <li><i style="background:#858b88"></i>Tidak ada layanan</li>
         <li><i style="background:#fff;border:2px solid #271148"></i>8 teratas (ukuran node)</li>
         <li><b style="color:#e94b8b">x</b>Halte ditutup</li>
+        <li><i style="background:#e94b8b;opacity:.6"></i>Rencana jalur yang dibatalkan (putus-putus)</li>
+        <li><i style="background:#7a3df0;opacity:.6"></i>Halte yang dijelajah Dijkstra</li>
       </ul>
     </details>
     <div class="map-foot">
@@ -63,7 +89,7 @@
     </div>
     <div id="drop" hidden>
       <h3>Data belum terbaca</h3>
-      <p id="dropmsg">Browser memblokir pembacaan file langsung dari folder. Jalankan serve.bat (Windows) atau serve.sh, atau seret nodes.csv, edges.csv, dan urutan_rute.csv ke sini.</p>
+      <p id="dropmsg">Browser memblokir pembacaan file langsung dari folder. Jalankan serve.bat (Windows) atau serve.sh, atau seret nodes.csv dan urutan_rute.csv ke sini.</p>
       <div><label class="btn y" for="pick">Pilih file CSV</label><input id="pick" type="file" accept=".csv" multiple hidden></div>
     </div>
   </section>
@@ -160,7 +186,7 @@
 </details>
 </div>
 
-<script src="js/graph.js"></script>
-<script src="js/app.js?v=sim-jalur-1"></script>
+<script src="js/graph.js?v=sim-jalur-6"></script>
+<script src="js/app.js?v=sim-jalur-6"></script>
 </body>
 </html>

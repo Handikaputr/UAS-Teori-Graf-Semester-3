@@ -26,6 +26,7 @@ const TILE_LAYERS = {
 };
 
 let G, M, alive, served, e0, sel = -1, hover = -1, W = 0, H = 0, dpr = 1, wp = [], top = new Set();
+let starts = new Set();
 let incidents = [], impRows = null, lastSim = null, orders = {}, seedRand = 1, mapProjection = null;
 const view = { z: 1, x: 0, y: 0 };
 const cv = $('#map'), ctx = cv.getContext('2d');
@@ -34,31 +35,35 @@ const pulseCv = $('#pulseMap'), pulseCtx = pulseCv.getContext('2d');
 /* ---------- muat data ---------- */
 async function boot() {
   try {
-    const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.text(); });
-    const [n, e, r] = await Promise.all([get('data/nodes.csv'), get('data/edges.csv'), get('data/urutan_rute.csv').catch(() => '')]);
-    init(n, e, r);
+    const [n, r] = await Promise.all(['data/nodes.csv', 'data/urutan_rute.csv'].map(u => fetch(u).then(res => { if (!res.ok) throw 0; return res.text(); })));
+    init(n, r);
   } catch { $('#drop').hidden = false; }
 }
 async function fromFiles(files) {
-  let n, e, r;
-  for (const f of files) { const t = await f.text(); if (/node/i.test(f.name)) n = t; else if (/edge/i.test(f.name)) e = t; else if (/rute/i.test(f.name)) r = t; }
-  if (n && e) { $('#drop').hidden = true; init(n, e, r); }
-  else $('#dropmsg').textContent = 'Butuh dua file bernama nodes.csv dan edges.csv.';
+  let n, r;
+  for (const f of files) { const t = await f.text(); if (/node/i.test(f.name)) n = t; else if (/rute/i.test(f.name)) r = t; }
+  if (n && r) { $('#drop').hidden = true; init(n, r); }
+  else $('#dropmsg').textContent = 'Butuh dua file bernama nodes.csv dan urutan_rute.csv.';
 }
 $('#pick').onchange = e => fromFiles(e.target.files);
 addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add('over'); });
 addEventListener('dragleave', () => $('#drop').classList.remove('over'));
 addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('over'); fromFiles(e.dataTransfer.files); });
 
-function init(nt, et, rt) {
-  G = TJ.build(TJ.parseCSV(nt), TJ.parseCSV(et));
+function init(nt, rt) {
+  const net = TJ.fromRoutes(TJ.parseCSV(nt), TJ.parseCSV(rt));
+  G = TJ.build(net.nodes, net.edges);
+  const first = new Set([...net.routes.values()].map(path => path[0]));
+  starts = new Set([...G.nodes.keys()].filter(i => first.has(G.nodes[i].id)));
   const ones = new Uint8Array(G.n).fill(1);
   const p = TJ.paths(G, ones), cp = TJ.cutpoints(G);
   e0 = p.eff;
   M = { bc: TJ.betweenness(G, ones), cc: TJ.closeness(G, ones), deg: G.adj.map(a => a.length), str: G.strength, rute: G.nodes.map(n => n.rute), ap: cp.ap };
+  fxHit.clear();
   alive = ones; served = new Uint8Array(G.n); incidents = Array(G.n).fill(null); orders = {}; impRows = null; lastSim = null; sel = -1;
   updateServed();
-  initRoutes(rt);
+  initRoutes(net);
+  initTrip();
   const m = G.edges.length, conn = p.comps === 1;
   $('#summary').innerHTML = [
     ['Halte', G.n], ['Ruas', m], ['Densitas', fmt(2 * m / (G.n * (G.n - 1)), 4)], ['Rata-rata degree', fmt(2 * m / G.n, 2)],
@@ -142,13 +147,13 @@ function radius(i) {
   const v = vals(), mx = Math.max(...v) || 1;
   return (2 + 9 * Math.pow(Math.max(v[i], 0) / mx, .6)) * Math.min(1.5, Math.pow(view.z, .3));
 }
-function isTerminal(i) { return /\bterminal\b/i.test(G.nodes[i].id); }
+function isStart(i) { return starts.has(i); } // halte urutan pertama suatu jalur
 function updateServed() {
   served.fill(0);
   const queue = new Int32Array(G.n);
   let head = 0, tail = 0;
   for (let i = 0; i < G.n; i++) {
-    if (alive[i] && isTerminal(i)) {
+    if (alive[i] && isStart(i)) {
       served[i] = 1;
       queue[tail++] = i;
     }
@@ -165,6 +170,132 @@ function label(t, x, y, bold, color = C.outline) {
   ctx.font = `${bold ? 700 : 500} 12px 'Instrument Sans',sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = '#e3efdb';
   ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
 }
+/* badge alasan halte ditutup: ikon besar, dan nama kejadian + halte kalau ada ruang (zoom) atau halte itu memblokir bus */
+function incidentBadge(c, x, y, inc, text, scale = 1) {
+  const r = 13 * scale, by = y - 20 * scale;
+  c.beginPath(); c.arc(x, by, r, 0, 7); c.fillStyle = '#fff'; c.fill();
+  c.lineWidth = 2.5; c.strokeStyle = '#d6194f'; c.stroke();
+  c.font = `${Math.round(16 * scale)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
+  c.fillText(inc.icon, x, by + 1);
+  if (text) {
+    c.font = `700 ${Math.round(13 * scale)}px 'Instrument Sans', sans-serif`; c.textAlign = 'left';
+    const w = c.measureText(text).width + 14, h = 24 * scale, px = x + r + 4;
+    c.fillStyle = '#d6194f'; c.beginPath(); c.roundRect(px, by - h / 2, w, h, h / 2); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff'; c.fillText(text, px + 7, by + 1);
+  }
+  c.textBaseline = 'alphabetic';
+}
+/* ---------- efek halte kena serang ---------- */
+const fxHit = new Map(); // halte -> waktu mulai ledakan (jam rAF, ms)
+const hs = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+function hitFX(i, delay = 0) { fxHit.set(i, performance.now() + delay); }
+function screenFX() {
+  for (const el of [$('#map'), $('#pulseMap')]) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  const f = $('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+const FX_COL = { 'Kebakaran': '#ff6a00', 'Tawuran': '#ffd400', 'Demo': '#ff8f00', 'Event': '#c026d3', 'Kecelakaan': '#ff1744', 'Banjir': '#1e78ff' };
+
+function drawIncidentFX(now) {
+  if (!G) return;
+  const c = pulseCtx, t = now / 1000;
+  c.save(); c.lineCap = 'round';
+  for (let i = 0; i < G.n; i++) {
+    if (alive[i] || !incidents[i]) continue;
+    const x = sx(i), y = sy(i);
+    if (x < -80 || y < -80 || x > W + 80 || y > H + 80) continue;
+    const inc = incidents[i], big = blockedOnTrip(i), zs = Math.min(1.8, Math.max(.75, Math.sqrt(view.z))) * (big ? 1.5 : 1);
+    const t0 = fxHit.get(i), age = t0 == null ? 99999 : now - t0;
+    if (age < 0) continue; // menunggu giliran ledakan berurutan
+    const base = FX_COL[inc.name] || '#ff3d71';
+
+    /* 1. ledakan saat kena: kilat, gelombang kejut, puing, emoji 💥 */
+    if (age < 1500) {
+      if (age < 380) {
+        const a = 1 - age / 380, g = c.createRadialGradient(x, y, 0, x, y, 55 * zs);
+        g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.35, `rgba(255,190,60,${a * .85})`); g.addColorStop(1, 'rgba(255,60,40,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, 55 * zs, 0, 7); c.fill();
+      }
+      for (let k = 0; k < 3; k++) {
+        const a = (age - k * 150) / 950;
+        if (a <= 0 || a >= 1) continue;
+        c.beginPath(); c.arc(x, y, 8 + a * 105 * zs, 0, 7);
+        c.strokeStyle = k === 1 ? `rgba(255,255,255,${(1 - a) ** 1.4})` : base + Math.round((1 - a) ** 1.4 * 255).toString(16).padStart(2, '0');
+        c.lineWidth = 1 + 6 * (1 - a); c.stroke();
+      }
+      const ag = age / 1000;
+      for (let k = 0; k < 18; k++) {
+        const ang = hs(i, k) * 6.283, sp = 50 + hs(i, k + 40) * 90, a = 1 - age / 1500;
+        const px = x + Math.cos(ang) * sp * zs * ag, py = y + Math.sin(ang) * sp * zs * ag + 140 * ag * ag * zs;
+        c.fillStyle = k % 3 === 0 ? '#fff' : k % 3 === 1 ? base : '#ffd84d'; c.globalAlpha = Math.max(0, a);
+        c.beginPath(); c.arc(px, py, (2 + hs(i, k + 80) * 3) * zs * a, 0, 7); c.fill();
+      }
+      c.globalAlpha = 1;
+      if (age < 750) {
+        const a = age / 750; c.globalAlpha = 1 - a * a;
+        c.font = `${Math.round(30 * zs * (.5 + 1.1 * Math.sin(Math.min(1, a * 1.3) * Math.PI * .75)))}px sans-serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('💥', x, y); c.globalAlpha = 1;
+      }
+    }
+
+    /* 2. efek hidup terus sesuai jenis kejadian */
+    if (inc.name === 'Kebakaran') {
+      const g = c.createRadialGradient(x, y, 0, x, y, 30 * zs), fl = .38 + .14 * Math.sin(t * 14 + i);
+      g.addColorStop(0, `rgba(255,120,20,${fl})`); g.addColorStop(1, 'rgba(255,60,0,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, 30 * zs, 0, 7); c.fill();
+      for (let k = 0; k < 14; k++) {
+        const ph = (t * (.8 + hs(i, k) * .5) + hs(i, k + 9)) % 1;
+        const px = x + (hs(i, k + 20) - .5) * 16 * zs + Math.sin(t * 7 + k) * 4 * zs * ph, py = y - ph * 40 * zs;
+        c.fillStyle = ph < .75 ? `hsla(${52 - ph * 62},100%,${58 - ph * 12}%,${1 - ph * .8})` : `rgba(70,60,60,${(1 - ph) * 1.4})`;
+        c.beginPath(); c.arc(px, py, ((1 - ph) * 5.5 + 1) * zs, 0, 7); c.fill();
+      }
+    } else if (inc.name === 'Tawuran') {
+      const red = Math.floor(t * 5) % 2 === 0;
+      c.beginPath(); c.arc(x, y, 13 * zs, 0, 7); c.strokeStyle = red ? 'rgba(255,23,68,.8)' : 'rgba(41,121,255,.8)'; c.lineWidth = 3; c.stroke();
+      for (let k = 0; k < 10; k++) {
+        const ph = (t * 1.5 + hs(i, k)) % 1, ang = hs(i, k + 5) * 6.283, r1 = ph * 30 * zs, r0 = Math.max(0, r1 - 7 * zs);
+        c.strokeStyle = `rgba(255,${200 + k * 5},60,${1 - ph})`; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(x + Math.cos(ang) * r0, y + Math.sin(ang) * r0); c.lineTo(x + Math.cos(ang) * r1, y + Math.sin(ang) * r1); c.stroke();
+      }
+    } else if (inc.name === 'Demo') {
+      for (let k = 0; k < 3; k++) {
+        const ph = (t * .85 + k / 3) % 1;
+        c.beginPath(); c.arc(x, y, 8 + ph * 34 * zs, 0, 7); c.strokeStyle = `rgba(255,143,0,${(1 - ph) * .9})`; c.lineWidth = 3.5 * (1 - ph) + 1; c.stroke();
+      }
+      for (let k = 0; k < 6; k++) {
+        const ang = k / 6 * 6.283 + t * .6, ph = (t * 1.2 + k / 6) % 1, r = (10 + ph * 18) * zs;
+        c.fillStyle = `rgba(255,70,0,${1 - ph})`; c.beginPath(); c.arc(x + Math.cos(ang) * r, y + Math.sin(ang) * r, 2.4 * zs, 0, 7); c.fill();
+      }
+    } else if (inc.name === 'Event') {
+      for (let k = 0; k < 18; k++) {
+        const ph = (t * .75 + hs(i, k)) % 1, ang = hs(i, k + 3) * 6.283 - 1.2;
+        const px = x + Math.cos(ang) * ph * 34 * zs, py = y - 6 + Math.sin(ang) * ph * 26 * zs + ph * ph * 30 * zs;
+        c.save(); c.translate(px, py); c.rotate(t * 5 + k); c.globalAlpha = 1 - ph * .85;
+        c.fillStyle = `hsl(${Math.round(hs(i, k + 11) * 360)} 90% 55%)`; c.fillRect(-2.5 * zs, -1.5 * zs, 5 * zs, 3 * zs); c.restore();
+      }
+    } else if (inc.name === 'Kecelakaan') {
+      const red = Math.floor(t * 4) % 2 === 0, col = red ? '255,23,68' : '41,121,255';
+      const g = c.createRadialGradient(x, y, 0, x, y, 30 * zs);
+      g.addColorStop(0, `rgba(${col},.65)`); g.addColorStop(1, `rgba(${col},0)`);
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, 30 * zs, 0, 7); c.fill();
+      c.setLineDash([6, 5]); c.lineDashOffset = -t * 24; c.beginPath(); c.arc(x, y, 16 * zs, 0, 7);
+      c.strokeStyle = '#ffb300'; c.lineWidth = 3; c.stroke(); c.setLineDash([]);
+    } else if (inc.name === 'Banjir') {
+      c.fillStyle = 'rgba(30,120,255,.26)'; c.beginPath(); c.ellipse(x, y + 3, 20 * zs, 8 * zs, 0, 0, 7); c.fill();
+      for (let k = 0; k < 3; k++) {
+        const ph = (t * .7 + k / 3) % 1, rx = 6 + ph * 34 * zs;
+        c.beginPath(); c.ellipse(x, y + 3, rx, rx * .38, 0, 0, 7); c.strokeStyle = `rgba(20,110,255,${(1 - ph) * .95})`; c.lineWidth = 2.5; c.stroke();
+      }
+      c.strokeStyle = 'rgba(60,140,255,.85)'; c.lineWidth = 1.6;
+      for (let k = 0; k < 9; k++) {
+        const ph = (t * 1.7 + hs(i, k)) % 1, px = x + (hs(i, k + 7) - .5) * 34 * zs, py = y - 30 * zs + ph * 34 * zs;
+        c.beginPath(); c.moveTo(px, py); c.lineTo(px - 1.5, py + 6 * zs); c.stroke();
+      }
+    }
+  }
+  c.restore();
+}
+const blockedOnTrip = i => !!(trip && trip.dropped.some(d => d[d.length - 1] === i));
 function draw() {
   if (!G || !wp.length) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -183,30 +314,33 @@ function draw() {
     const x = sx(i), y = sy(i);
     if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
     if (!alive[i]) {
-      ctx.strokeStyle = C.pink; ctx.lineWidth = 2; ctx.beginPath();
-      ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke();
-      if (incidents[i]) label(`${incidents[i].icon} ${incidents[i].name}`, x + 7, y - 6, true, C.pink);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath();
+      ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke();
+      ctx.strokeStyle = '#d6194f'; ctx.lineWidth = 3.5; ctx.beginPath();
+      ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke();
+      if (incidents[i]) incidentBadge(ctx, x, y, incidents[i], view.z >= 2 || blockedOnTrip(i) ? `${incidents[i].name} · ${G.nodes[i].id}` : null);
       continue;
     }
     if (i === sel) { ctx.beginPath(); ctx.arc(x, y, radius(i) + 6, 0, 7); ctx.fillStyle = C.yellow; ctx.fill(); }
     ctx.beginPath(); ctx.arc(x, y, radius(i), 0, 7);
-    ctx.fillStyle = !served[i] ? C.unserved : isTerminal(i) ? C.terminal : C.stop; ctx.fill();
+    ctx.fillStyle = !served[i] ? C.unserved : isStart(i) ? C.terminal : C.stop; ctx.fill();
     if (M.ap[i]) { ctx.lineWidth = 2.5; ctx.strokeStyle = C.pink; ctx.stroke(); }
     else if (top.has(i) || i === sel) { ctx.lineWidth = 2; ctx.strokeStyle = C.outline; ctx.stroke(); }
   }
   if (view.z >= 2.5) for (const i of G.nodes.keys()) if (alive[i] && !served[i])
     label('tidak ada layanan', sx(i) + radius(i) + 3, sy(i) + 4, true, C.unserved);
-  for (const i of G.nodes.keys()) if (alive[i] && isTerminal(i))
+  for (const i of G.nodes.keys()) if (alive[i] && isStart(i))
     label(`🚌 ${G.nodes[i].id}`, sx(i) + radius(i) + 3, sy(i) + 4, true, C.terminal);
-  for (const i of top) if (alive[i] && served[i] && !isTerminal(i)) label(G.nodes[i].id, sx(i) + radius(i) + 3, sy(i) + 4, true);
-  for (const i of [sel, hover]) if (i >= 0 && !top.has(i) && served[i] && !isTerminal(i)) label(G.nodes[i].id, sx(i) + radius(i) + 4, sy(i) + 4, true);
+  for (const i of top) if (alive[i] && served[i] && !isStart(i)) label(G.nodes[i].id, sx(i) + radius(i) + 3, sy(i) + 4, true);
+  for (const i of [sel, hover]) if (i >= 0 && !top.has(i) && served[i] && !isStart(i)) label(G.nodes[i].id, sx(i) + radius(i) + 4, sy(i) + 4, true);
 }
 function drawTerminalPulse(now) {
+  tripTick(now);
   pulseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   pulseCtx.clearRect(0, 0, W, H);
   if (G) {
     for (let i = 0; i < G.n; i++) {
-      if (!alive[i] || !isTerminal(i)) continue;
+      if (!alive[i] || !isStart(i)) continue;
       const x = sx(i), y = sy(i);
       if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
 
@@ -223,7 +357,9 @@ function drawTerminalPulse(now) {
       pulseCtx.shadowBlur = 0;
     }
   }
+  drawIncidentFX(now);
   drawRoute(now);
+  drawTrip(now);
   requestAnimationFrame(drawTerminalPulse);
 }
 
@@ -231,26 +367,13 @@ function drawTerminalPulse(now) {
 const STEP_MS = 350; // lama bus pindah dari satu halte ke halte berikutnya
 let routes = new Map(), sim = null;
 
-function initRoutes(text) {
-  sim = null; routes = new Map();
+function initRoutes({ routes: named, missing }) {
   const idx = new Map(G.nodes.map((n, i) => [n.id, i]));
-  const rows = text ? TJ.parseCSV(text).sort((a, b) => a.urutan - b.urutan) : [];
-  for (const r of rows) {
-    const i = idx.get(r.nama_bersih);
-    if (i == null) continue;
-    if (!routes.has(r.rute)) routes.set(r.rute, []);
-    const path = routes.get(r.rute);
-    if (path[path.length - 1] !== i) path.push(i);
-  }
-  /* jalur melingkar diputar supaya berangkat dari terminal */
-  for (const [name, path] of routes) {
-    const t = path.findIndex(isTerminal);
-    if (t > 0 && path[0] === path[path.length - 1]) routes.set(name, [...path.slice(t, -1), ...path.slice(0, t + 1)]);
-  }
+  routes = new Map([...named].map(([k, path]) => [k, path.map(name => idx.get(name))]));
   const names = [...routes.keys()].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
   $('#route').innerHTML = names.map(k => `<option value="${esc(k)}">Jalur ${esc(k)} · ${esc(G.nodes[routes.get(k)[0]].id)}</option>`).join('');
   $('#route').disabled = $('#simRun').disabled = !names.length;
-  resetSim(names.length ? 'Pilih jalur lalu tekan Run.' : 'urutan_rute.csv belum dimuat.');
+  resetSim(missing.length ? `Tanpa koordinat di nodes.csv (dilewati): ${missing.join(', ')}` : 'Pilih jalur lalu tekan Run.');
 }
 function resetSim(message) {
   sim = null;
@@ -259,6 +382,7 @@ function resetSim(message) {
   $('#simStatus').textContent = message;
 }
 function startSim() {
+  if (trip) stopTrip();
   const name = $('#route').value, path = routes.get(name);
   if (!path) return;
   if (!alive[path[0]]) { resetSim(`Tidak bisa berangkat, ${G.nodes[path[0]].id} ditutup.`); return; }
@@ -340,6 +464,7 @@ cv.addEventListener('pointermove', e => {
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    if (drag.moved && $('#follow').checked && trip && ['drive', 'retreat'].includes(trip.phase)) $('#follow').checked = false; // geser manual = lepas kamera dari bus
     if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; draw(); return; }
   }
   const h = pick(mx, my), tip = $('#tip');
@@ -374,6 +499,7 @@ function select(i, center) {
 function toggle(i) {
   alive[i] = alive[i] ? 0 : 1;
   incidents[i] = alive[i] ? null : INCIDENTS[Math.floor(Math.random() * INCIDENTS.length)];
+  if (alive[i]) fxHit.delete(i); else { hitFX(i); screenFX(); }
   $('#mode').value = 'manual'; $('#k').value = G.n - alive.reduce((a, b) => a + b, 0);
   $('#k').disabled = true; $('#runAttack').disabled = true;
   stats(); renderInfo(); draw();
@@ -387,8 +513,11 @@ function renderInfo() {
   <dt>Betweenness</dt><dd>${fmt(M.bc[sel])} (peringkat ${rank})</dd><dt>Closeness</dt><dd>${fmt(M.cc[sel])}</dd>
   <dt>Tetangga</dt><dd>${G.adj[sel].map(j => esc(G.nodes[j].id)).join(', ') || '-'}</dd></dl>
   ${M.ap[sel] ? '<p><span class="chip">articulation point</span></p>' : ''}
+  <div class="row" style="margin-bottom:8px"><button class="btn g" id="setFrom">Jadikan asal</button><button class="btn g" id="setTo">Jadikan tujuan</button></div>
   <button class="btn ${alive[sel] ? 'p' : 'g'}" id="tg">${alive[sel] ? 'Tutup halte ini' : 'Buka kembali'}</button>`;
   $('#tg').onclick = () => toggle(sel);
+  $('#setFrom').onclick = () => { $('#tripFrom').value = n.id; openTrip(true); };
+  $('#setTo').onclick = () => { $('#tripTo').value = n.id; openTrip(true); };
 }
 
 /* ---------- skenario ---------- */
@@ -404,10 +533,13 @@ function applyScenario() {
   if (mode !== 'manual') {
     const wasClosed = alive.map(v => !v);
     alive.fill(1); orderFor(mode).slice(0, k).forEach(i => alive[i] = 0);
+    const fresh = [];
     for (let i = 0; i < G.n; i++) {
-      if (alive[i]) incidents[i] = null;
-      else if (!wasClosed[i] || !incidents[i]) incidents[i] = INCIDENTS[Math.floor(Math.random() * INCIDENTS.length)];
+      if (alive[i]) { incidents[i] = null; fxHit.delete(i); }
+      else if (!wasClosed[i] || !incidents[i]) { incidents[i] = INCIDENTS[Math.floor(Math.random() * INCIDENTS.length)]; fresh.push(i); }
     }
+    fresh.forEach((i, n) => hitFX(i, n * Math.min(70, 1800 / fresh.length)));
+    if (fresh.length) screenFX();
   }
   stats(); renderInfo(); draw();
 }
@@ -514,6 +646,239 @@ $$('[data-csv]').forEach(b => b.onclick = () => {
   const csv = rows.map(r => r.map(v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = b.dataset.csv + '.csv'; a.click();
 });
+
+
+/* ---------- perjalanan A ke B: Dijkstra, reroute saat halte kena serang ---------- */
+const FOLLOW_Z = 5; // zoom kamera saat mengikuti bus (1 = seluruh jaringan)
+let trip = null;
+const rcol = (ri, a = 1) => ri == null || ri < 0 ? `rgba(120,120,120,${a})` : `hsl(${Math.round((ri * 137.508) % 360)} 80% 46% / ${a})`;
+const rname = ri => G.routeNames[ri] ?? '-';
+const nm = i => G.nodes[i].id;
+const stopIndex = name => G.nodes.findIndex(n => n.id.toLowerCase() === String(name).trim().toLowerCase());
+const rchip = ri => `<span class="rt" style="background:${rcol(ri)}">${esc(rname(ri))}</span>`;
+
+function initTrip() {
+  $('#stopList').innerHTML = G.nodes.map(n => `<option value="${esc(n.id)}"></option>`).join('');
+  stopTrip();
+  $('#tripFrom').value = $('#tripTo').value = '';
+}
+function openTrip(open) {
+  $('#tripBox').hidden = !open; $('#tripToggle').setAttribute('aria-expanded', open); $('#simPanel').classList.toggle('open', open);
+}
+function tripMsg(html) { $('#tripStatus').innerHTML = html; }
+function logTrip(html, cls = '') {
+  const li = document.createElement('li'); li.className = cls; li.innerHTML = html;
+  $('#tripLog').appendChild(li); li.scrollIntoView({ block: 'nearest' });
+}
+function stopTrip() {
+  trip = null; $('#tripLog').innerHTML = ''; $('#tripHit').disabled = true;
+  tripMsg('Pilih dua halte, atau klik halte di peta lalu "Jadikan asal / tujuan".');
+}
+function legsOf(pl) {
+  const legs = [];
+  for (let i = 0; i < pl.nodes.length - 1; i++) {
+    const r = pl.segR[i], l = legs[legs.length - 1];
+    if (l && l.r === r) { l.to = pl.nodes[i + 1]; l.n++; } else legs.push({ r, from: pl.nodes[i], to: pl.nodes[i + 1], n: 1 });
+  }
+  return legs;
+}
+const legText = legs => legs.map(l => `${rchip(l.r)} ${esc(nm(l.from))} → ${esc(nm(l.to))} <span class="muted">(${l.n} ruas)</span>`).join('<br>');
+
+function startTrip() {
+  if (!G) return;
+  openTrip(true);
+  const a = stopIndex($('#tripFrom').value), b = stopIndex($('#tripTo').value);
+  if (a < 0 || b < 0) return tripMsg('Pilih halte asal dan tujuan dari daftar nama halte.');
+  if (a === b) return tripMsg('Halte asal dan tujuan sama.');
+  if (!alive[a]) return tripMsg(`Halte asal <b>${esc(nm(a))}</b> sedang ditutup.`);
+  if (!alive[b]) return tripMsg(`Halte tujuan <b>${esc(nm(b))}</b> sedang ditutup.`);
+  resetSim('Pilih jalur lalu tekan Run.');
+  $('#tripLog').innerHTML = '';
+  trip = { from: a, to: b, plan: null, phase: '', i: 0, f: 0, trail: [{ u: a, r: null }],
+    dropped: [], hits: 0, reroutes: 0, meters: 0, last: null, zoomed: false, warned: false, exT: 0, exDur: 0, failSet: null };
+  const pl = TJ.plan(G, a, b, alive, -1);
+  if (!pl.ok) { failTrip(a, pl.order, `Tidak ada jalur dari <b>${esc(nm(a))}</b> ke <b>${esc(nm(b))}</b>.`); return; }
+  if (!$('#follow').checked) { fit(); draw(); }
+  beginPlan(pl, 'Rute awal (Dijkstra)');
+}
+function beginPlan(pl, title) {
+  const t = trip;
+  t.plan = pl; t.i = 0; t.f = 0; t.warned = false;
+  pl.dur = pl.nodes.slice(0, -1).map((u, i) => Math.min(1700, Math.max(450, G.emap.get(u * G.n + pl.nodes[i + 1]).d * 1.4)));
+  logTrip(`<b>${title}</b><br>${fmt(pl.meters / 1000, 1)} km, ${pl.nodes.length} halte, ${pl.transfers} kali ganti bus<br>${legText(legsOf(pl))}`, t.reroutes ? 'ok' : '');
+  $('#tripHit').disabled = false;
+  if ($('#exAnim').checked && pl.order.length > 1) {
+    t.phase = 'explore'; t.exT = 0; t.exDur = Math.min(t.reroutes ? 1200 : 1900, Math.max(700, pl.order.length * 14));
+    fit(); draw();
+    tripMsg(`Dijkstra menjelajah halte dari yang terdekat (${pl.order.length} halte diproses)...`);
+  } else enterDrive();
+}
+function enterDrive() { trip.phase = 'drive'; trip.zoomed = false; progressMsg(); }
+function progressMsg() {
+  const t = trip, p = t.plan.nodes, k = t.i;
+  tripMsg(`${rchip(t.plan.segR[k])} menuju <b>${esc(nm(p[k + 1]))}</b>, halte ${k + 1} dari ${p.length - 1}`);
+}
+function failTrip(cur, reachable, msg) {
+  const t = trip;
+  t.phase = 'fail'; t.failSet = reachable; t.plan = { nodes: [cur], segR: [], dur: [] }; t.i = 0; t.f = 0;
+  $('#tripHit').disabled = true;
+  tripMsg(`🚫 ${msg}`);
+  logTrip(`🚫 ${msg}<br><span class="muted">Tidak ada alternatif. Hanya ${reachable.length} halte yang masih terjangkau dari ${esc(nm(cur))} (ungu di peta).</span>`, 'warn');
+  fit(); draw();
+}
+function arrive() {
+  const t = trip;
+  t.phase = 'done'; $('#tripHit').disabled = true;
+  const msg = `Sampai di <b>${esc(nm(t.to))}</b>. Total ${fmt(t.meters / 1000, 1)} km, ${t.hits} halte kena serang, ${t.reroutes} kali ganti rencana.`;
+  tripMsg('🏁 ' + msg); logTrip('🏁 ' + msg, 'ok');
+}
+function reroute(i, bad) {
+  const t = trip, p = t.plan.nodes, cur = p[i], blocked = p[bad];
+  const arrivedBy = i > 0 ? t.plan.segR[i - 1] : null, inc = incidents[blocked];
+  t.dropped.push(p.slice(i, bad + 1)); t.hits++;
+  logTrip(`⚠️ <b>${esc(nm(blocked))}</b> ditutup${inc ? ` (${inc.icon} ${esc(inc.name)})` : ''}. Hitung ulang dari <b>${esc(nm(cur))}</b>.`, 'warn');
+  if (!alive[t.to]) return failTrip(cur, [cur], `Halte tujuan <b>${esc(nm(t.to))}</b> ikut ditutup.`);
+  const pl = TJ.plan(G, cur, t.to, alive, arrivedBy);
+  if (!pl.ok) return failTrip(cur, pl.order, `Tidak ada jalur dari <b>${esc(nm(cur))}</b> ke <b>${esc(nm(t.to))}</b>.`);
+  t.reroutes++;
+  const first = pl.segR[0];
+  beginPlan(pl, `Rute pengganti #${t.reroutes}${arrivedBy != null && first !== arrivedBy ? `: ganti bus ${esc(rname(arrivedBy))} → ${esc(rname(first))} di ${esc(nm(cur))}` : ''}`);
+}
+function hitAhead() {
+  const t = trip;
+  if (!t || !t.plan || !['drive', 'explore'].includes(t.phase)) return;
+  const p = t.plan.nodes, pick2 = from => { const c = []; for (let j = from; j < p.length - 1; j++) if (alive[p[j]]) c.push(j); return c; };
+  const c = pick2(t.i + 2).length ? pick2(t.i + 2) : pick2(t.i + 1);
+  if (!c.length) return tripMsg('Tidak ada halte di depan yang bisa diserang.');
+  toggle(p[c[Math.floor(Math.random() * c.length)]]);
+}
+
+function tripTick(now) {
+  const t = trip;
+  if (!t || !t.plan) return;
+  const dt = t.last == null ? 0 : Math.min(64, now - t.last); t.last = now;
+  if (t.phase === 'explore') { t.exT += dt; if (t.exT >= t.exDur) enterDrive(); return; }
+  if (t.phase !== 'drive' && t.phase !== 'retreat') return;
+  const p = t.plan.nodes, last = p.length - 1;
+  const firstDead = k => { for (let j = k; j <= last; j++) if (!alive[p[j]]) return j; return -1; };
+  if (t.phase === 'drive') {
+    if (t.f === 0) {
+      const bad = firstDead(t.i + 1);
+      if (bad >= 0) { reroute(t.i, bad); return; }
+    } else if (!alive[p[t.i + 1]]) {
+      t.phase = 'retreat'; t.hits++;
+      const msg = `<b>${esc(nm(p[t.i + 1]))}</b> ditutup saat bus di tengah ruas, bus putar balik ke ${esc(nm(p[t.i]))}.`;
+      tripMsg('⚠️ ' + msg); logTrip('⚠️ ' + msg, 'warn');
+      return;
+    } else if (!t.warned) {
+      const bad = firstDead(t.i + 2);
+      if (bad >= 0) { t.warned = true; tripMsg(`⚠️ <b>${esc(nm(p[bad]))}</b> di depan ditutup. Ganti rencana di halte ${esc(nm(p[t.i + 1]))}.`); }
+    }
+    t.f += dt / t.plan.dur[t.i];
+    if (t.f >= 1) {
+      t.meters += G.emap.get(p[t.i] * G.n + p[t.i + 1]).d;
+      t.i++; t.f = 0; t.trail.push({ u: p[t.i], r: t.plan.segR[t.i - 1] });
+      if (t.i >= last) arrive(); else if (!t.warned) progressMsg();
+    }
+  } else {
+    t.f -= dt / t.plan.dur[t.i];
+    if (t.f <= 0) { t.f = 0; t.phase = 'drive'; t.hits--; reroute(t.i, t.i + 1); } // hits dihitung ulang di reroute()
+  }
+  tripCamera();
+}
+function tripCamera() {
+  const t = trip;
+  if (!$('#follow').checked || (t.phase !== 'drive' && t.phase !== 'retreat')) return;
+  const p = t.plan.nodes, u = p[t.i], v = p[Math.min(p.length - 1, t.i + 1)];
+  const bx = wp[u][0] + (wp[v][0] - wp[u][0]) * t.f, by = wp[u][1] + (wp[v][1] - wp[u][1]) * t.f;
+  if (!t.zoomed) {
+    if (view.z >= FOLLOW_Z) t.zoomed = true;
+    else { view.z += (FOLLOW_Z - view.z) * .12; if (FOLLOW_Z - view.z < .05) { view.z = FOLLOW_Z; t.zoomed = true; } }
+  }
+  view.x += (W / 2 - bx * view.z - view.x) * .18;
+  view.y += (H / 2 - by * view.z - view.y) * .18;
+  draw();
+}
+
+function drawTrip(now) {
+  const t = trip;
+  if (!t || !t.plan) return;
+  const c = pulseCtx, p = t.plan.nodes, last = p.length - 1, R = t.plan.segR;
+  c.lineCap = c.lineJoin = 'round';
+  const seg = (u, v, col, w, dash) => {
+    c.beginPath(); c.moveTo(sx(u), sy(u)); c.lineTo(sx(v), sy(v));
+    c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]);
+  };
+  const chip = (text, x, y, bg) => {
+    c.font = "700 11px 'Instrument Sans', sans-serif"; c.textAlign = 'left'; c.textBaseline = 'middle';
+    const w = c.measureText(text).width + 10;
+    c.fillStyle = bg; c.beginPath(); c.roundRect(x, y - 9, w, 18, 9); c.fill();
+    c.fillStyle = '#fff'; c.fillText(text, x + 5, y + 1); c.textBaseline = 'alphabetic';
+  };
+  const ring = (u, r, col, lw) => { c.beginPath(); c.arc(sx(u), sy(u), r, 0, 7); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); };
+
+  /* rencana yang dibatalkan */
+  for (const d of t.dropped) for (let k = 0; k < d.length - 1; k++) seg(d[k], d[k + 1], 'rgba(233,75,139,.6)', 4, [6, 6]);
+
+  /* halte yang dijelajah Dijkstra (atau area terjangkau kalau gagal) */
+  const set = t.phase === 'fail' ? t.failSet : t.phase === 'explore' ? t.plan.order.slice(0, Math.floor(t.plan.order.length * Math.min(1, t.exT / t.exDur))) : null;
+  if (set) set.forEach((u, k) => {
+    const fresh = t.phase === 'explore' && k > set.length - 6;
+    c.beginPath(); c.arc(sx(u), sy(u), fresh ? 8 : 5.5, 0, 7);
+    c.fillStyle = fresh ? 'rgba(122,61,240,.75)' : 'rgba(122,61,240,.3)'; c.fill();
+  });
+
+  /* rencana aktif, diwarnai per rute */
+  if (t.phase !== 'explore') {
+    for (let k = 0; k < last; k++) seg(p[k], p[k + 1], rcol(R[k], .5), 6);
+    for (let k = 1; k < last; k++) if (R[k] !== R[k - 1]) {
+      ring(p[k], 9, '#fff', 3);
+      chip(`ganti ke ${rname(R[k])}`, sx(p[k]) + 12, sy(p[k]) - 14, rcol(R[k]));
+    }
+  }
+
+  /* jejak yang sudah dilalui */
+  for (let k = 1; k < t.trail.length; k++) {
+    seg(t.trail[k - 1].u, t.trail[k].u, '#fff', 9); seg(t.trail[k - 1].u, t.trail[k].u, rcol(t.trail[k].r), 5.5);
+  }
+  const bu = p[t.i], bv = p[Math.min(last, t.i + 1)];
+  const x = sx(bu) + (sx(bv) - sx(bu)) * t.f, y = sy(bu) + (sy(bv) - sy(bu)) * t.f;
+  if (t.f > 0) {
+    c.beginPath(); c.moveTo(sx(bu), sy(bu)); c.lineTo(x, y); c.strokeStyle = '#fff'; c.lineWidth = 9; c.stroke();
+    c.strokeStyle = rcol(R[t.i]); c.lineWidth = 5.5; c.stroke();
+  }
+
+  /* asal (A) dan tujuan (B) */
+  const pin = (u, label, col) => {
+    c.beginPath(); c.arc(sx(u), sy(u), 11, 0, 7); c.fillStyle = col; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke();
+    c.font = "800 12px 'Instrument Sans', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(label, sx(u), sy(u) + 1);
+    chip(nm(u), sx(u) + 15, sy(u) + 14, 'rgba(39,17,72,.92)');
+  };
+  pin(t.from, 'A', '#16a34a'); pin(t.to, 'B', '#dc2626');
+
+  /* bus */
+  const stuck = t.phase === 'fail', col = stuck ? '#dc2626' : rcol(t.phase === 'done' ? null : R[t.i] ?? t.trail[t.trail.length - 1].r);
+  if (stuck) { const k = (now / 400) % 1; ring(bu, 14 + k * 14, `rgba(220,38,38,${1 - k})`, 3); }
+  c.beginPath(); c.arc(x, y, 13, 0, 7); c.fillStyle = col === 'rgba(120,120,120,1)' ? '#16a34a' : col; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke();
+  c.font = '13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText('🚌', x, y + 1); c.textBaseline = 'alphabetic';
+  if (t.phase === 'drive' || t.phase === 'retreat') chip(rname(R[t.i]), x + 16, y - 12, 'rgba(39,17,72,.92)');
+  if (stuck) chip('terhenti', x + 16, y - 12, '#dc2626');
+
+  /* halte yang memblokir bus: pulsa dan label besar, tidak mungkin terlewat */
+  for (const d of t.dropped) {
+    const b = d[d.length - 1], inc = incidents[b];
+    if (alive[b]) continue;
+    const k = (now / 900) % 1;
+    c.beginPath(); c.arc(sx(b), sy(b), 16 + k * 22, 0, 7); c.strokeStyle = `rgba(214,25,79,${.9 * (1 - k)})`; c.lineWidth = 3.5; c.stroke();
+    if (inc) incidentBadge(c, sx(b), sy(b), inc, `${inc.name} · ${nm(b)} ditutup`, 1.15);
+  }
+}
+
+$('#tripForm').onsubmit = e => { e.preventDefault(); startTrip(); };
+$('#tripHit').onclick = hitAhead;
+$('#tripToggle').onclick = () => openTrip($('#tripBox').hidden);
+$('#tripStop').onclick = () => { stopTrip(); $('#tripFrom').value = $('#tripTo').value = ''; fit(); draw(); };
+$('#follow').onchange = () => { if (trip) trip.zoomed = false; };
 
 boot();
 requestAnimationFrame(drawTerminalPulse);
