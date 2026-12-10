@@ -1,3 +1,2 @@
 [KMZ] rute: 21 | halte mentah: 553 | node fisik: 371 | edge: 495
 [KMZ] nama dikoreksi: 24 | tetap tidak ketemu: 0
-[GeoJSON] file tidak ada, cek dilewati
