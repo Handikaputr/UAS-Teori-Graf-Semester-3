@@ -30,6 +30,9 @@ Metode yang dipakai: degree, strength, betweenness, closeness, articulation poin
 Data yang dipakai: `Trans Jogja - v62.kmz` (Dishub). Berisi urutan halte tiap rute (21 rute) dan koordinat halte, cukup untuk membentuk node dan edge. Data halte dari layanan ArcGIS (GeoJSON) sempat dicek tapi tidak dipakai: hanya 267 titik (KMZ punya 553) dan tidak ada info rute.
 
 **Link data (peta Trans Jogja, sumber file KMZ):**
+link halaman penyedia (dishub) :
+https://dishub.jogjaprov.go.id/layanan/trans-jogja
+atau langsung menuju maps :
 https://www.google.com/maps/d/u/0/viewer?mid=1mUg-NRkcCBKmpt12AQCEDhvuWlo&ll=-7.763628238170807%2C110.40382207153321&z=13
 
 ## Struktur folder

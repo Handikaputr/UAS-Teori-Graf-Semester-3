@@ -198,13 +198,13 @@ const FX_COL = { 'Kebakaran': '#ff6a00', 'Tawuran': '#ffd400', 'Demo': '#ff8f00'
 
 function drawIncidentFX(now) {
   if (!G) return;
-  const c = pulseCtx, t = now / 1000;
+  const c = pulseCtx, t = now / 1000, q = incScale(), nk = n => Math.max(3, Math.round(n * q));
   c.save(); c.lineCap = 'round';
   for (let i = 0; i < G.n; i++) {
     if (alive[i] || !incidents[i]) continue;
     const x = sx(i), y = sy(i);
     if (x < -80 || y < -80 || x > W + 80 || y > H + 80) continue;
-    const inc = incidents[i], big = blockedOnTrip(i), zs = Math.min(1.8, Math.max(.75, Math.sqrt(view.z))) * (big ? 1.5 : 1);
+    const inc = incidents[i], big = blockedOnTrip(i), zs = Math.min(1.8, Math.max(.75, Math.sqrt(view.z))) * (big ? BLOCK_SCALE * 1.4 : q);
     const t0 = fxHit.get(i), age = t0 == null ? 99999 : now - t0;
     if (age < 0) continue; // menunggu giliran ledakan berurutan
     const base = FX_COL[inc.name] || '#ff3d71';
@@ -224,7 +224,7 @@ function drawIncidentFX(now) {
         c.lineWidth = 1 + 6 * (1 - a); c.stroke();
       }
       const ag = age / 1000;
-      for (let k = 0; k < 18; k++) {
+      for (let k = 0; k < nk(18); k++) {
         const ang = hs(i, k) * 6.283, sp = 50 + hs(i, k + 40) * 90, a = 1 - age / 1500;
         const px = x + Math.cos(ang) * sp * zs * ag, py = y + Math.sin(ang) * sp * zs * ag + 140 * ag * ag * zs;
         c.fillStyle = k % 3 === 0 ? '#fff' : k % 3 === 1 ? base : '#ffd84d'; c.globalAlpha = Math.max(0, a);
@@ -238,12 +238,13 @@ function drawIncidentFX(now) {
       }
     }
 
-    /* 2. efek hidup terus sesuai jenis kejadian */
+    /* 2. efek hidup terus sesuai jenis kejadian (hanya halte yang menghadang bus, sisanya diam) */
+    if (!big) continue;
     if (inc.name === 'Kebakaran') {
       const g = c.createRadialGradient(x, y, 0, x, y, 30 * zs), fl = .38 + .14 * Math.sin(t * 14 + i);
       g.addColorStop(0, `rgba(255,120,20,${fl})`); g.addColorStop(1, 'rgba(255,60,0,0)');
       c.fillStyle = g; c.beginPath(); c.arc(x, y, 30 * zs, 0, 7); c.fill();
-      for (let k = 0; k < 14; k++) {
+      for (let k = 0; k < nk(14); k++) {
         const ph = (t * (.8 + hs(i, k) * .5) + hs(i, k + 9)) % 1;
         const px = x + (hs(i, k + 20) - .5) * 16 * zs + Math.sin(t * 7 + k) * 4 * zs * ph, py = y - ph * 40 * zs;
         c.fillStyle = ph < .75 ? `hsla(${52 - ph * 62},100%,${58 - ph * 12}%,${1 - ph * .8})` : `rgba(70,60,60,${(1 - ph) * 1.4})`;
@@ -252,7 +253,7 @@ function drawIncidentFX(now) {
     } else if (inc.name === 'Tawuran') {
       const red = Math.floor(t * 5) % 2 === 0;
       c.beginPath(); c.arc(x, y, 13 * zs, 0, 7); c.strokeStyle = red ? 'rgba(255,23,68,.8)' : 'rgba(41,121,255,.8)'; c.lineWidth = 3; c.stroke();
-      for (let k = 0; k < 10; k++) {
+      for (let k = 0; k < nk(10); k++) {
         const ph = (t * 1.5 + hs(i, k)) % 1, ang = hs(i, k + 5) * 6.283, r1 = ph * 30 * zs, r0 = Math.max(0, r1 - 7 * zs);
         c.strokeStyle = `rgba(255,${200 + k * 5},60,${1 - ph})`; c.lineWidth = 2;
         c.beginPath(); c.moveTo(x + Math.cos(ang) * r0, y + Math.sin(ang) * r0); c.lineTo(x + Math.cos(ang) * r1, y + Math.sin(ang) * r1); c.stroke();
@@ -262,12 +263,12 @@ function drawIncidentFX(now) {
         const ph = (t * .85 + k / 3) % 1;
         c.beginPath(); c.arc(x, y, 8 + ph * 34 * zs, 0, 7); c.strokeStyle = `rgba(255,143,0,${(1 - ph) * .9})`; c.lineWidth = 3.5 * (1 - ph) + 1; c.stroke();
       }
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < nk(6); k++) {
         const ang = k / 6 * 6.283 + t * .6, ph = (t * 1.2 + k / 6) % 1, r = (10 + ph * 18) * zs;
         c.fillStyle = `rgba(255,70,0,${1 - ph})`; c.beginPath(); c.arc(x + Math.cos(ang) * r, y + Math.sin(ang) * r, 2.4 * zs, 0, 7); c.fill();
       }
     } else if (inc.name === 'Event') {
-      for (let k = 0; k < 18; k++) {
+      for (let k = 0; k < nk(18); k++) {
         const ph = (t * .75 + hs(i, k)) % 1, ang = hs(i, k + 3) * 6.283 - 1.2;
         const px = x + Math.cos(ang) * ph * 34 * zs, py = y - 6 + Math.sin(ang) * ph * 26 * zs + ph * ph * 30 * zs;
         c.save(); c.translate(px, py); c.rotate(t * 5 + k); c.globalAlpha = 1 - ph * .85;
@@ -287,7 +288,7 @@ function drawIncidentFX(now) {
         c.beginPath(); c.ellipse(x, y + 3, rx, rx * .38, 0, 0, 7); c.strokeStyle = `rgba(20,110,255,${(1 - ph) * .95})`; c.lineWidth = 2.5; c.stroke();
       }
       c.strokeStyle = 'rgba(60,140,255,.85)'; c.lineWidth = 1.6;
-      for (let k = 0; k < 9; k++) {
+      for (let k = 0; k < nk(9); k++) {
         const ph = (t * 1.7 + hs(i, k)) % 1, px = x + (hs(i, k + 7) - .5) * 34 * zs, py = y - 30 * zs + ph * 34 * zs;
         c.beginPath(); c.moveTo(px, py); c.lineTo(px - 1.5, py + 6 * zs); c.stroke();
       }
@@ -295,9 +296,14 @@ function drawIncidentFX(now) {
   }
   c.restore();
 }
+/* skala ikon, label, dan efek halte ditutup (guncangan dan kilat layar tidak ikut diskala) */
+const ICON_SCALE = 0.4;
+const BLOCK_SCALE = 0.9; // halte yang memblokir bus dibuat sedikit lebih besar supaya tetap kelihatan
+const incScale = () => ICON_SCALE;
 const blockedOnTrip = i => !!(trip && trip.dropped.some(d => d[d.length - 1] === i));
 function draw() {
   if (!G || !wp.length) return;
+  const incQ = incScale();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   ctx.globalAlpha = $('#mapOpacity').value / 100;
   drawBasemap();
@@ -314,11 +320,15 @@ function draw() {
     const x = sx(i), y = sy(i);
     if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
     if (!alive[i]) {
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath();
-      ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke();
-      ctx.strokeStyle = '#d6194f'; ctx.lineWidth = 3.5; ctx.beginPath();
-      ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke();
-      if (incidents[i]) incidentBadge(ctx, x, y, incidents[i], view.z >= 2 || blockedOnTrip(i) ? `${incidents[i].name} · ${G.nodes[i].id}` : null);
+      const d = 2.5 + 3.5 * incQ;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 + 4 * incQ; ctx.beginPath();
+      ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d); ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d); ctx.stroke();
+      ctx.strokeStyle = '#d6194f'; ctx.lineWidth = 1.2 + 2.3 * incQ; ctx.beginPath();
+      ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d); ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d); ctx.stroke();
+      if (incidents[i]) {
+        const full = blockedOnTrip(i) || view.z >= 3;
+        incidentBadge(ctx, x, y, incidents[i], full ? `${incidents[i].name} · ${G.nodes[i].id}` : null, full ? Math.max(.75, incQ) : incQ);
+      }
       continue;
     }
     if (i === sel) { ctx.beginPath(); ctx.arc(x, y, radius(i) + 6, 0, 7); ctx.fillStyle = C.yellow; ctx.fill(); }
@@ -327,8 +337,6 @@ function draw() {
     if (M.ap[i]) { ctx.lineWidth = 2.5; ctx.strokeStyle = C.pink; ctx.stroke(); }
     else if (top.has(i) || i === sel) { ctx.lineWidth = 2; ctx.strokeStyle = C.outline; ctx.stroke(); }
   }
-  if (view.z >= 2.5) for (const i of G.nodes.keys()) if (alive[i] && !served[i])
-    label('tidak ada layanan', sx(i) + radius(i) + 3, sy(i) + 4, true, C.unserved);
   for (const i of G.nodes.keys()) if (alive[i] && isStart(i))
     label(`🚌 ${G.nodes[i].id}`, sx(i) + radius(i) + 3, sy(i) + 4, true, C.terminal);
   for (const i of top) if (alive[i] && served[i] && !isStart(i)) label(G.nodes[i].id, sx(i) + radius(i) + 3, sy(i) + 4, true);
@@ -346,13 +354,13 @@ function drawTerminalPulse(now) {
 
       const phase = ((now / 1700 + i * .173) % 1 + 1) % 1;
       const base = radius(i);
-      const ring = base + 5 + phase * 25;
+      const ring = base + 2.5 + phase * 12.5;
       pulseCtx.beginPath();
       pulseCtx.arc(x, y, ring, 0, Math.PI * 2);
-      pulseCtx.strokeStyle = `rgba(255, 23, 68, ${.82 * (1 - phase)})`;
-      pulseCtx.lineWidth = Math.max(1, 2.5 * (1 - phase));
-      pulseCtx.shadowColor = 'rgba(255, 23, 68, .8)';
-      pulseCtx.shadowBlur = 12 * (1 - phase);
+      pulseCtx.strokeStyle = `rgba(255, 23, 68, ${.41 * (1 - phase)})`;
+      pulseCtx.lineWidth = Math.max(.5, 1.25 * (1 - phase));
+      pulseCtx.shadowColor = 'rgba(255, 23, 68, .4)';
+      pulseCtx.shadowBlur = 6 * (1 - phase);
       pulseCtx.stroke();
       pulseCtx.shadowBlur = 0;
     }
@@ -870,7 +878,7 @@ function drawTrip(now) {
     if (alive[b]) continue;
     const k = (now / 900) % 1;
     c.beginPath(); c.arc(sx(b), sy(b), 16 + k * 22, 0, 7); c.strokeStyle = `rgba(214,25,79,${.9 * (1 - k)})`; c.lineWidth = 3.5; c.stroke();
-    if (inc) incidentBadge(c, sx(b), sy(b), inc, `${inc.name} · ${nm(b)} ditutup`, 1.15);
+    if (inc) incidentBadge(c, sx(b), sy(b), inc, `${inc.name} · ${nm(b)} ditutup`, BLOCK_SCALE);
   }
 }
 
