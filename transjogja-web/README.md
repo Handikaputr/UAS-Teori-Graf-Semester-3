@@ -9,6 +9,7 @@ transjogja-web/
   data/
     nodes.csv     Id, lat, lon, jumlah_rute  (kolom lain boleh ada)
     edges.csv     Source, Target, Weight, jarak_m
+    urutan_rute.csv  rute, urutan, nama_bersih (untuk simulasi jalur)
   serve.bat / serve.sh
 ```
 

@@ -6,13 +6,12 @@
 <title>Ketahanan jaringan Trans Jogja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=map-colors-3">
+<link rel="stylesheet" href="css/style.css?v=sim-jalur-1">
 </head>
 <body>
 <div class="app-shell">
 <header class="top">
   <div class="top-copy">
-    <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
     <span class="eyebrow">TRANS JOGJA · NETWORK RESILIENCE</span>
     <h1>Ketahanan jaringan Trans Jogja</h1>
   </div>
@@ -23,39 +22,53 @@
   <section class="map-card" aria-label="Peta jaringan halte">
     <canvas id="map"></canvas>
     <canvas id="pulseMap" aria-hidden="true"></canvas>
-    <div class="map-title"><span class="live-dot"></span> Peta jaringan <span class="map-title-detail">· Yogyakarta</span></div>
-    <label class="map-layer-control">Layer
-      <select id="mapLayer" aria-label="Pilih layer peta">
-        <option value="map">Map</option>
-        <option value="satellite">Satelit</option>
-        <option value="roads">Jalan</option>
-        <option value="graph">Graf saja</option>
-      </select>
-    </label>
-    <div id="mapCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
-    <div id="tip"></div>
-    <div class="legend">
-      <span class="stop-key"><i></i>Halte biasa</span>
-      <span class="terminal-key"><i></i>🚌 Terminal</span>
-      <span><i style="background:#e94b8b"></i>Articulation point (jaringan putus kalau ditutup)</span>
-      <span><i style="background:#858b88"></i>Tidak ada layanan (terputus dari terminal)</span>
-      <span><i style="background:#fff;border:2px solid #0e2f22"></i>8 teratas menurut ukuran node</span>
-      <span><b style="color:#e94b8b;margin-right:7px">x</b>Halte ditutup</span>
+    <div class="map-panel view-panel">
+      <label>Layer
+        <select id="mapLayer">
+          <option value="map">Map</option>
+          <option value="satellite">Satelit</option>
+          <option value="roads">Jalan</option>
+          <option value="graph">Graf saja</option>
+        </select>
+      </label>
+      <label>Opacity
+        <input type="range" id="mapOpacity" min="0" max="100" value="100" step="5">
+        <output id="mapOpacityVal" for="mapOpacity">100%</output>
+      </label>
     </div>
-    <div class="hint">Geser untuk pindah, scroll untuk zoom, shift+klik untuk tutup halte</div>
+    <form class="map-panel sim-panel" id="simForm">
+      <h2>Simulasi jalur</h2>
+      <div class="sim-row">
+        <select id="route" aria-label="Pilih jalur" disabled></select>
+        <button class="btn" id="simRun" type="submit" disabled>Run</button>
+      </div>
+      <div class="sim-progress" aria-hidden="true"><i id="simBar"></i></div>
+      <p id="simStatus" aria-live="polite">Pilih jalur lalu tekan Run.</p>
+    </form>
+    <div id="tip"></div>
+    <details class="map-panel legend" open>
+      <summary>Keterangan</summary>
+      <ul>
+        <li class="stop-key"><i></i>Halte biasa</li>
+        <li class="terminal-key"><i></i>Terminal</li>
+        <li><i style="background:#e94b8b"></i>Articulation point</li>
+        <li><i style="background:#858b88"></i>Tidak ada layanan</li>
+        <li><i style="background:#fff;border:2px solid #271148"></i>8 teratas (ukuran node)</li>
+        <li><b style="color:#e94b8b">x</b>Halte ditutup</li>
+      </ul>
+    </details>
+    <div class="map-foot">
+      <div class="hint">Geser, scroll untuk zoom, shift+klik tutup halte</div>
+      <div id="mapCredit"></div>
+    </div>
     <div id="drop" hidden>
       <h3>Data belum terbaca</h3>
-      <p id="dropmsg">Browser memblokir pembacaan file langsung dari folder. Jalankan serve.bat (Windows) atau serve.sh, atau seret nodes.csv dan edges.csv ke sini.</p>
+      <p id="dropmsg">Browser memblokir pembacaan file langsung dari folder. Jalankan serve.bat (Windows) atau serve.sh, atau seret nodes.csv, edges.csv, dan urutan_rute.csv ke sini.</p>
       <div><label class="btn y" for="pick">Pilih file CSV</label><input id="pick" type="file" accept=".csv" multiple hidden></div>
     </div>
   </section>
 
   <aside class="side" aria-label="Kontrol dan informasi jaringan">
-    <div class="side-heading">
-      <span class="eyebrow">NETWORK CONTROL</span>
-      <h2>Ruang kendali</h2>
-      <p>Atur tampilan dan uji ketahanan jaringan.</p>
-    </div>
     <section class="side-card">
       <h2>Tampilan</h2>
       <label class="f">Ukuran node
@@ -148,6 +161,6 @@
 </div>
 
 <script src="js/graph.js"></script>
-<script src="js/app.js?v=map-colors-3"></script>
+<script src="js/app.js?v=sim-jalur-1"></script>
 </body>
 </html>

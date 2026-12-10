@@ -34,14 +34,15 @@ const pulseCv = $('#pulseMap'), pulseCtx = pulseCv.getContext('2d');
 /* ---------- muat data ---------- */
 async function boot() {
   try {
-    const [n, e] = await Promise.all(['data/nodes.csv', 'data/edges.csv'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.text(); })));
-    init(n, e);
+    const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.text(); });
+    const [n, e, r] = await Promise.all([get('data/nodes.csv'), get('data/edges.csv'), get('data/urutan_rute.csv').catch(() => '')]);
+    init(n, e, r);
   } catch { $('#drop').hidden = false; }
 }
 async function fromFiles(files) {
-  let n, e;
-  for (const f of files) { const t = await f.text(); if (/node/i.test(f.name)) n = t; else if (/edge/i.test(f.name)) e = t; }
-  if (n && e) { $('#drop').hidden = true; init(n, e); }
+  let n, e, r;
+  for (const f of files) { const t = await f.text(); if (/node/i.test(f.name)) n = t; else if (/edge/i.test(f.name)) e = t; else if (/rute/i.test(f.name)) r = t; }
+  if (n && e) { $('#drop').hidden = true; init(n, e, r); }
   else $('#dropmsg').textContent = 'Butuh dua file bernama nodes.csv dan edges.csv.';
 }
 $('#pick').onchange = e => fromFiles(e.target.files);
@@ -49,7 +50,7 @@ addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add
 addEventListener('dragleave', () => $('#drop').classList.remove('over'));
 addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('over'); fromFiles(e.dataTransfer.files); });
 
-function init(nt, et) {
+function init(nt, et, rt) {
   G = TJ.build(TJ.parseCSV(nt), TJ.parseCSV(et));
   const ones = new Uint8Array(G.n).fill(1);
   const p = TJ.paths(G, ones), cp = TJ.cutpoints(G);
@@ -57,6 +58,7 @@ function init(nt, et) {
   M = { bc: TJ.betweenness(G, ones), cc: TJ.closeness(G, ones), deg: G.adj.map(a => a.length), str: G.strength, rute: G.nodes.map(n => n.rute), ap: cp.ap };
   alive = ones; served = new Uint8Array(G.n); incidents = Array(G.n).fill(null); orders = {}; impRows = null; lastSim = null; sel = -1;
   updateServed();
+  initRoutes(rt);
   const m = G.edges.length, conn = p.comps === 1;
   $('#summary').innerHTML = [
     ['Halte', G.n], ['Ruas', m], ['Densitas', fmt(2 * m / (G.n * (G.n - 1)), 4)], ['Rata-rata degree', fmt(2 * m / G.n, 2)],
@@ -96,7 +98,7 @@ function resize() {
   cv.width = W * dpr; cv.height = H * dpr; fit(); draw(); drawChart();
   pulseCv.width = W * dpr; pulseCv.height = H * dpr;
 }
-new ResizeObserver(resize).observe(cv.parentElement);
+new ResizeObserver(resize).observe(cv);
 const sx = i => wp[i][0] * view.z + view.x, sy = i => wp[i][1] * view.z + view.y;
 
 function tileImage(zoom, x, y) {
@@ -132,7 +134,8 @@ function updateMapLayer() {
   $('#mapCredit').innerHTML = layer ? layer.credit : '';
   $('#mapCredit').hidden = !layer;
 }
-$('#mapLayer').onchange = () => { updateMapLayer(); draw(); };
+$('#mapLayer').onchange = () => { updateMapLayer(); $('#mapOpacity').disabled = $('#mapLayer').value === 'graph'; draw(); };
+$('#mapOpacity').oninput = () => { $('#mapOpacityVal').textContent = $('#mapOpacity').value + '%'; draw(); };
 updateMapLayer();
 
 function radius(i) {
@@ -165,7 +168,9 @@ function label(t, x, y, bold, color = C.outline) {
 function draw() {
   if (!G || !wp.length) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.globalAlpha = $('#mapOpacity').value / 100;
   drawBasemap();
+  ctx.globalAlpha = 1;
   ctx.strokeStyle = C.edge; ctx.lineCap = 'round';
   const zf = Math.min(1.6, Math.sqrt(view.z));
   for (const e of G.edges) {
@@ -189,7 +194,7 @@ function draw() {
     if (M.ap[i]) { ctx.lineWidth = 2.5; ctx.strokeStyle = C.pink; ctx.stroke(); }
     else if (top.has(i) || i === sel) { ctx.lineWidth = 2; ctx.strokeStyle = C.outline; ctx.stroke(); }
   }
-  for (const i of G.nodes.keys()) if (alive[i] && !served[i])
+  if (view.z >= 2.5) for (const i of G.nodes.keys()) if (alive[i] && !served[i])
     label('tidak ada layanan', sx(i) + radius(i) + 3, sy(i) + 4, true, C.unserved);
   for (const i of G.nodes.keys()) if (alive[i] && isTerminal(i))
     label(`🚌 ${G.nodes[i].id}`, sx(i) + radius(i) + 3, sy(i) + 4, true, C.terminal);
@@ -218,7 +223,107 @@ function drawTerminalPulse(now) {
       pulseCtx.shadowBlur = 0;
     }
   }
+  drawRoute(now);
   requestAnimationFrame(drawTerminalPulse);
+}
+
+/* ---------- simulasi jalur ---------- */
+const STEP_MS = 350; // lama bus pindah dari satu halte ke halte berikutnya
+let routes = new Map(), sim = null;
+
+function initRoutes(text) {
+  sim = null; routes = new Map();
+  const idx = new Map(G.nodes.map((n, i) => [n.id, i]));
+  const rows = text ? TJ.parseCSV(text).sort((a, b) => a.urutan - b.urutan) : [];
+  for (const r of rows) {
+    const i = idx.get(r.nama_bersih);
+    if (i == null) continue;
+    if (!routes.has(r.rute)) routes.set(r.rute, []);
+    const path = routes.get(r.rute);
+    if (path[path.length - 1] !== i) path.push(i);
+  }
+  /* jalur melingkar diputar supaya berangkat dari terminal */
+  for (const [name, path] of routes) {
+    const t = path.findIndex(isTerminal);
+    if (t > 0 && path[0] === path[path.length - 1]) routes.set(name, [...path.slice(t, -1), ...path.slice(0, t + 1)]);
+  }
+  const names = [...routes.keys()].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+  $('#route').innerHTML = names.map(k => `<option value="${esc(k)}">Jalur ${esc(k)} · ${esc(G.nodes[routes.get(k)[0]].id)}</option>`).join('');
+  $('#route').disabled = $('#simRun').disabled = !names.length;
+  resetSim(names.length ? 'Pilih jalur lalu tekan Run.' : 'urutan_rute.csv belum dimuat.');
+}
+function resetSim(message) {
+  sim = null;
+  $('#simRun').textContent = 'Run'; $('#simRun').classList.remove('stop');
+  $('#simBar').style.width = '0';
+  $('#simStatus').textContent = message;
+}
+function startSim() {
+  const name = $('#route').value, path = routes.get(name);
+  if (!path) return;
+  if (!alive[path[0]]) { resetSim(`Tidak bisa berangkat, ${G.nodes[path[0]].id} ditutup.`); return; }
+  sim = { name, path, start: null, step: -1, done: false };
+  $('#simRun').textContent = 'Stop'; $('#simRun').classList.add('stop');
+  /* tampilkan seluruh jalur di tengah peta */
+  fit(); draw();
+}
+$('#simForm').onsubmit = e => { e.preventDefault(); if (sim && !sim.done) resetSim('Simulasi dihentikan.'); else startSim(); };
+$('#route').onchange = () => resetSim('Tekan Run untuk mulai.');
+
+function finishSim(message) {
+  sim.done = true;
+  $('#simRun').textContent = 'Run'; $('#simRun').classList.remove('stop');
+  $('#simStatus').textContent = message;
+}
+function drawRoute(now) {
+  if (!sim) return;
+  const { path } = sim, last = path.length - 1;
+  if (sim.start === null) sim.start = now;
+  let t = Math.min(last, Math.max(0, (now - sim.start) / STEP_MS));
+  if (sim.done) t = sim.stopAt;
+  else {
+    /* bus berhenti di halte terakhir sebelum halte yang ditutup */
+    const blocked = path.findIndex((u, k) => k >= Math.floor(t) && k <= Math.ceil(t) && !alive[u]);
+    if (blocked >= 0) {
+      t = Math.max(0, blocked - 1); sim.stopAt = t;
+      finishSim(`Terhenti, ${G.nodes[path[blocked]].id} ditutup.`);
+    }
+  }
+  const k = Math.floor(t), f = t - k, next = Math.min(last, k + 1);
+  const x = sx(path[k]) + (sx(path[next]) - sx(path[k])) * f, y = sy(path[k]) + (sy(path[next]) - sy(path[k])) * f;
+  const c = pulseCtx;
+  c.lineCap = c.lineJoin = 'round';
+  const line = (upTo, style, width) => {
+    c.beginPath(); c.moveTo(sx(path[0]), sy(path[0]));
+    for (let i = 1; i <= upTo; i++) c.lineTo(sx(path[i]), sy(path[i]));
+    if (upTo === k && f) c.lineTo(x, y);
+    c.strokeStyle = style; c.lineWidth = width; c.stroke();
+  };
+  line(last, 'rgba(255, 145, 0, .4)', 5);
+  line(k, '#fff', 8);
+  line(k, '#ff7a00', 5);
+  for (let i = 0; i <= k; i++) {
+    c.beginPath(); c.arc(sx(path[i]), sy(path[i]), 3.5, 0, Math.PI * 2);
+    c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#b34700'; c.lineWidth = 1.5; c.stroke();
+  }
+  c.beginPath(); c.arc(x, y, 12, 0, Math.PI * 2);
+  c.fillStyle = '#ff7a00'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke();
+  c.font = "13px 'Instrument Sans', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#fff'; c.fillText('🚌', x, y + 1);
+  const near = G.nodes[path[Math.round(t)]].id;
+  c.font = "700 12px 'Instrument Sans', sans-serif"; c.textAlign = 'left';
+  const w = c.measureText(near).width;
+  c.fillStyle = 'rgba(39, 17, 72, .92)'; c.fillRect(x + 16, y - 11, w + 12, 22);
+  c.fillStyle = '#fff'; c.fillText(near, x + 22, y);
+  c.textBaseline = 'alphabetic';
+
+  if (sim.done) return;
+  $('#simBar').style.width = (t / last * 100).toFixed(1) + '%';
+  if (k !== sim.step) {
+    sim.step = k;
+    $('#simStatus').innerHTML = `Halte ${k + 1} dari ${path.length}: <b>${esc(G.nodes[path[k]].id)}</b>`;
+  }
+  if (t >= last) { sim.stopAt = last; finishSim(`Selesai, jalur ${sim.name} melewati ${path.length} halte.`); }
 }
 function pick(mx, my) {
   let b = -1, bd = 1e9;
